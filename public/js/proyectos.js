@@ -160,13 +160,20 @@ C.proyectos.forEach((project) => {
   });
   body.append(title, type, desc, stack);
 
-  if (project.url) {
+  // "Ver proyecto" lleva al sitio publicado o al repositorio; si es privado, solo se indica
+  if (project.privado) {
+    const badge = document.createElement("p");
+    badge.className = "work-item-privado";
+    badge.textContent = project.privado === "proyecto" ? "Proyecto privado" : "Repositorio privado";
+    body.appendChild(badge);
+  } else if (project.url) {
     const link = document.createElement("a");
     link.className = "work-item-link";
     link.href = project.url;
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = "Ver el código";
+    link.textContent = "Ver proyecto";
+    link.setAttribute("aria-label", `Ver proyecto: ${project.nombre} (se abre en otra pestaña)`);
     body.appendChild(link);
   }
 

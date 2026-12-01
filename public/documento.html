@@ -362,6 +362,14 @@ a { color: inherit; }
   background: rgba(15, 17, 20, 0.45);
 }
 
+/* La imagen de la app (celular con fondo transparente) se ve completa, sin recortes */
+.hero-outro-img--app {
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(59, 123, 255, 0.35), rgba(59, 123, 255, 0) 70%),
+    var(--base-300);
+}
+.hero-outro-img--app img { object-fit: contain; padding: 6vh 3vw; }
+
 .hero-outro-img:nth-child(1) { clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%); }
 .hero-outro-img:nth-child(2) { clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%); }
 
@@ -702,13 +710,13 @@ a { color: inherit; }
 
 .is-inview .fade-up { animation-play-state: running; }
 
-/* Título, texto y botón arriba, donde empieza la sección */
+/* Título, texto y botón arriba, pegados al inicio de la sección (justo debajo del menú fijo) */
 .course-title-container {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: start center;
-  padding: clamp(5.5rem, 12vh, 8.5rem) 2rem 2rem;
+  padding: 5.4rem 2rem 2rem;
   pointer-events: none;
 }
 
@@ -717,7 +725,19 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.1rem;
+  gap: 0.7rem;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Sombra suave detrás del texto para que se lea aunque pasen las páginas 3D por detrás */
+.course-title::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(15, 17, 20, 0.82), rgba(15, 17, 20, 0.55) 55%, rgba(15, 17, 20, 0));
+  pointer-events: none;
 }
 
 .course-title h2 {
@@ -743,7 +763,7 @@ a { color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 0.6rem;
+  margin-top: 0.2rem;
   padding: 0.95rem 1.6rem;
   border-radius: 999px;
   background: var(--azul);
@@ -868,11 +888,42 @@ a { color: inherit; }
   color: #d6e3ff;
 }
 
-.work-item-link {
-  font-size: 0.9rem;
-  color: var(--azul-claro);
-  text-underline-offset: 0.25em;
+/* Botón "Ver proyecto" y etiqueta de repositorio o proyecto privado */
+.work-item-link,
+.work-item-privado {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
+
+.work-item-link {
+  background: var(--azul);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.work-item-link::after { content: "↗"; }
+
+.work-item-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(59, 123, 255, 0.4);
+}
+
+.work-item-privado {
+  border: 1px solid rgba(236, 238, 241, 0.22);
+  color: #c3c8cf;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+.work-item-privado::before { content: "🔒"; font-size: 0.8rem; }
 
 /* "Dos caras de cada proyecto": pegado al lado izquierdo */
 .work-manifest {
@@ -909,12 +960,12 @@ a { color: inherit; }
 }
 
 /* =====================================================================
-   PROGRAMO DONDE SEA — cards flotantes (hyper scroll 3D)
+   MÁS PROYECTOS — cards flotantes (hyper scroll 3D), más grande
    ===================================================================== */
 
 .anywhere {
   position: relative;
-  height: 460vh;
+  height: 640vh;
   background: var(--base-300);
 }
 
@@ -952,12 +1003,12 @@ a { color: inherit; }
 }
 
 .card-3d {
-  width: min(400px, 76vw);
+  width: min(560px, 84vw);
   height: auto;
   background: var(--acero);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-  padding: 1.6rem;
+  border-radius: 28px;
+  padding: 1.9rem;
   display: flex;
   flex-direction: column;
   transform: translate(-50%, -50%);
@@ -1028,7 +1079,7 @@ a { color: inherit; }
 }
 
 .card-title {
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: clamp(1.7rem, 2.6vw, 2.5rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -1036,7 +1087,7 @@ a { color: inherit; }
 }
 
 .card-desc {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.45;
   color: #b9bec6;
   margin-bottom: 1.2rem;
@@ -1094,12 +1145,12 @@ a { color: inherit; }
   left: 2rem;
   top: 6.5rem;
   z-index: 4;
-  max-width: 30rem;
+  max-width: 40rem;
   pointer-events: none;
 }
 
 .anywhere-head h2 {
-  font-size: clamp(2.2rem, 5vw, 4.6rem);
+  font-size: clamp(2.8rem, 7vw, 6.5rem);
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 0.92;
@@ -1107,10 +1158,10 @@ a { color: inherit; }
 }
 
 .anywhere-head p {
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1.5;
   color: #b9bec6;
-  max-width: 34ch;
+  max-width: 40ch;
 }
 
 .anywhere-count {
@@ -1680,6 +1731,8 @@ a { color: inherit; }
 .footer-icons li:nth-child(4) .footer-appicon { transition-delay: 0.3s; }
 .footer-icons li:nth-child(5) .footer-appicon { transition-delay: 0.4s; }
 .footer-icons li:nth-child(6) .footer-appicon { transition-delay: 0.5s; }
+.footer-icons li:nth-child(7) .footer-appicon { transition-delay: 0.6s; }
+.footer-icons li:nth-child(8) .footer-appicon { transition-delay: 0.7s; }
 
 .footer-appicon svg { width: 46%; height: 46%; }
 
@@ -1747,17 +1800,19 @@ a { color: inherit; }
 window.WSA_CONTENT = {
   marca: 'Web Systems Agency',
 
-  // Proyectos que aparecen en las páginas 3D animadas y en la lista de proyectos.
-  // "pagina" es una captura vertical (480×840) y "escritorio" una horizontal (768×432).
+  // Proyectos y repositorios de GitHub que aparecen en las páginas 3D animadas y en las cards.
+  // "pagina" es una captura vertical (480×840) y "escritorio" una horizontal (768×432), ambas .webp.
+  // "url": adónde lleva el botón "Ver proyecto" (el sitio publicado o el repositorio).
+  // "privado": 'repositorio' muestra "Repositorio privado" y 'proyecto' muestra "Proyecto privado" (sin enlace).
   proyectos: [
     {
       nombre: 'Jeniffer Photography',
       tipo: 'Sitio web',
-      descripcion: 'Sitio para una fotógrafa de bodas, quinceaños y cumpleaños en Nicaragua, con reservas por WhatsApp.',
+      descripcion: 'Sitio para una fotógrafa de bodas, quinceaños y cumpleaños en Nicaragua, con galerías 3D y reservas por WhatsApp.',
       stack: ['Node.js', 'Three.js', 'GSAP'],
       pagina: 'assets/img/proyectos/jeniffer-photography-pagina.webp',
       escritorio: 'assets/img/proyectos/jeniffer-photography-escritorio.webp',
-      url: ''
+      url: 'https://github.com/AleReyes77/jeniffer-photography-web'
     },
     {
       nombre: 'Huevos Habibí',
@@ -1766,25 +1821,43 @@ window.WSA_CONTENT = {
       stack: ['HTML', 'CSS', 'JavaScript'],
       pagina: 'assets/img/proyectos/huevos-habibi-pagina.webp',
       escritorio: 'assets/img/proyectos/huevos-habibi-escritorio.webp',
-      url: ''
+      url: 'https://github.com/AleReyes77/granja-habibi-web'
     },
     {
       nombre: 'Cruz Renovations',
       tipo: 'Landing page',
-      descripcion: 'Landing para una empresa de remodelación en California, con páginas prerenderizadas para buscadores.',
-      stack: ['Vite', 'TypeScript', 'Playwright'],
+      descripcion: 'Landing para una empresa de remodelación en California, con formulario de presupuestos y páginas prerenderizadas para buscadores.',
+      stack: ['React', 'TypeScript', 'PHP'],
       pagina: 'assets/img/proyectos/cruz-renovations-pagina.webp',
       escritorio: 'assets/img/proyectos/cruz-renovations-escritorio.webp',
-      url: ''
+      privado: 'repositorio'
+    },
+    {
+      nombre: 'Adaptive Interface Engine',
+      tipo: 'Software open source',
+      descripcion: 'Motor que adapta la interfaz a cómo la usa cada persona: explica más simple tras una confusión, ayuda tras errores y confirma con más cuidado las acciones delicadas.',
+      stack: ['Next.js', 'React', 'TypeScript'],
+      pagina: 'assets/img/proyectos/adaptive-interface-engine-pagina.webp',
+      escritorio: 'assets/img/proyectos/adaptive-interface-engine-escritorio.webp',
+      url: 'https://adaptive-interface-engine.vercel.app'
+    },
+    {
+      nombre: 'ClientHub',
+      tipo: 'Aplicación web',
+      descripcion: 'Portal de clientes para freelancers y agencias: proyectos, tareas, archivos y tickets, con roles y una vista privada para cada cliente.',
+      stack: ['Next.js', 'Express', 'PostgreSQL'],
+      pagina: 'assets/img/proyectos/clienthub-pagina.webp',
+      escritorio: 'assets/img/proyectos/clienthub-escritorio.webp',
+      url: 'https://github.com/AleReyes77/clienthub'
     },
     {
       nombre: 'Aftermath',
       tipo: 'Aplicación web',
-      descripcion: 'Simulador que muestra las consecuencias de una decisión antes de tomarla.',
+      descripcion: 'Simulador que muestra las consecuencias de una decisión antes de tomarla y cuándo se vuelve caro cambiar de rumbo.',
       stack: ['Node.js', 'JavaScript', 'SVG'],
       pagina: 'assets/img/proyectos/aftermath-pagina.webp',
       escritorio: 'assets/img/proyectos/aftermath-escritorio.webp',
-      url: ''
+      privado: 'repositorio'
     },
     {
       nombre: 'Web Performance Autopsy',
@@ -1794,6 +1867,78 @@ window.WSA_CONTENT = {
       pagina: 'assets/img/proyectos/web-performance-autopsy-pagina.webp',
       escritorio: 'assets/img/proyectos/web-performance-autopsy-escritorio.webp',
       url: 'https://github.com/AleReyes77/web-performance-autopsy'
+    },
+    {
+      nombre: 'Ghost Work',
+      tipo: 'Software open source',
+      descripcion: 'Detector de trabajo invisible: reconstruye, desde los registros de eventos, el trabajo oculto alrededor de los procesos oficiales de una empresa.',
+      stack: ['TypeScript', 'Node.js', 'Dashboard'],
+      pagina: 'assets/img/proyectos/ghost-work-pagina.webp',
+      escritorio: 'assets/img/proyectos/ghost-work-escritorio.webp',
+      url: 'https://github.com/AleReyes77/ghost-work'
+    },
+    {
+      nombre: 'Phantom State',
+      tipo: 'Software open source',
+      descripcion: 'Encuentra los estados de seguridad a los que un sistema nunca debería llegar: roles, sesiones, servicios y cachés revisados con model checking.',
+      stack: ['Python', 'Z3', 'TypeScript'],
+      pagina: 'assets/img/proyectos/phantom-state-pagina.webp',
+      escritorio: 'assets/img/proyectos/phantom-state-escritorio.webp',
+      url: 'https://github.com/AleReyes77/phantom-state'
+    },
+    {
+      nombre: 'Interface Archaeology',
+      tipo: 'Software open source',
+      descripcion: 'Análisis estático y mapas interactivos de arquitectura para proyectos React y Next.js: componentes, flujos de datos, APIs y el impacto de cada cambio.',
+      stack: ['Next.js', 'React Flow', 'TypeScript'],
+      pagina: 'assets/img/proyectos/interface-archaeology-pagina.webp',
+      escritorio: 'assets/img/proyectos/interface-archaeology-escritorio.webp',
+      url: 'https://github.com/AleReyes77/interface-archaeology'
+    },
+    {
+      nombre: 'Web Systems Agency',
+      tipo: 'Este sitio',
+      descripcion: 'Portafolio de la agencia con animaciones 3D y un backend propio para las solicitudes de cotización y su panel de administración.',
+      stack: ['Three.js', 'GSAP', 'Express'],
+      pagina: 'assets/img/proyectos/websystemsagency-pagina.webp',
+      escritorio: 'assets/img/proyectos/websystemsagency-escritorio.webp',
+      url: 'https://github.com/AleReyes77/websystemsagency'
+    },
+    {
+      nombre: 'Web 2025 Evolución',
+      tipo: 'Sitio interactivo',
+      descripcion: 'Sitio tecnológico con partículas y gráficos 3D, asistente virtual en chat, portafolio, precios y blog.',
+      stack: ['Three.js', 'Particles.js', 'JavaScript'],
+      pagina: 'assets/img/proyectos/web-2025-evolucion-pagina.webp',
+      escritorio: 'assets/img/proyectos/web-2025-evolucion-escritorio.webp',
+      url: 'https://github.com/AleReyes77/Classic-Interactive-Web-Proyect'
+    },
+    {
+      nombre: 'NovaVisionWeb',
+      tipo: 'Portafolio',
+      descripcion: 'Portafolio de desarrollador full-stack con proyectos destacados, servicios y contacto.',
+      stack: ['HTML', 'CSS', 'JavaScript'],
+      pagina: 'assets/img/proyectos/novavisionweb-pagina.webp',
+      escritorio: 'assets/img/proyectos/novavisionweb-escritorio.webp',
+      url: 'https://github.com/AleReyes77/-Proyecto-Portafolio-2026'
+    },
+    {
+      nombre: 'Jeniffer Photography 2.0',
+      tipo: 'Sitio web',
+      descripcion: 'Segunda edición del sitio de la fotógrafa, en morado y negro, con portafolio de retratos.',
+      stack: ['HTML', 'CSS', 'JavaScript'],
+      pagina: 'assets/img/proyectos/jeniffer-photography-v2-pagina.webp',
+      escritorio: 'assets/img/proyectos/jeniffer-photography-v2-escritorio.webp',
+      url: 'https://github.com/AleReyes77/Jeniffer-Photography-Edition-2.0'
+    },
+    {
+      nombre: 'Jeniffer Photography 1.0',
+      tipo: 'Sitio web',
+      descripcion: 'Primera versión del sitio: diseño holográfico, carrusel interactivo, partículas y modo claro u oscuro.',
+      stack: ['Three.js', 'GSAP', 'CSS'],
+      pagina: 'assets/img/proyectos/jeniffer-photography-v1-pagina.webp',
+      escritorio: 'assets/img/proyectos/jeniffer-photography-v1-escritorio.webp',
+      url: 'https://github.com/AleReyes77/Jeniffer-Photography'
     }
   ],
 
@@ -1838,10 +1983,10 @@ window.WSA_CONTENT = {
     { codigo: 'deploy', valor: 'De la idea a producción' }
   ],
 
-  // Sección "Programo donde sea": cards flotantes con sitios web que he hecho.
+  // Sección "Más Proyectos": cards flotantes con más sitios web que he hecho.
   // Agrega o quita sitios aquí; las capturas van en assets/img/webs/ en formato .webp.
   dondeSea: {
-    frases: ['PROGRAMO DONDE SEA', 'ENTREGO A TIEMPO', 'CERO EXCUSAS', 'HECHO A MANO'],
+    frases: ['MÁS PROYECTOS', 'ENTREGO A TIEMPO', 'CERO EXCUSAS', 'HECHO A MANO'],
     sitios: [
       {
         nombre: 'Dra. Valentina Reyes',
@@ -1910,7 +2055,7 @@ window.WSA_CONTENT = {
     <span class="site-wordmark">Web Systems Agency</span>
     <nav class="site-nav" aria-label="Principal">
       <a href="#proyectos">Proyectos</a>
-      <a href="#donde-sea">Donde sea</a>
+      <a href="#mas-proyectos">Más proyectos</a>
       <a href="#contacto">Contacto</a>
     </nav>
   </header>
@@ -1925,8 +2070,7 @@ window.WSA_CONTENT = {
     <section class="hero" id="inicio" aria-label="Presentación">
       <div class="hero-fg-content">
         <div class="hero-fg-img">
-          <!-- Guarda tu foto en el escritorio como assets/img/hero/escritorio.webp -->
-          <img src="assets/img/hero/escritorio.webp" data-fallback="assets/img/donde-sea/restaurante.webp" alt="Alejandro Reyes programando en su escritorio" decoding="async">
+          <img src="assets/img/hero/cafe.webp" alt="Alejandro Reyes programando en una cafetería" width="1200" height="896" decoding="async">
         </div>
         <div class="hero-fg-header">
           <h2 class="hero-brand">Web Systems Agency</h2>
@@ -1952,10 +2096,10 @@ window.WSA_CONTENT = {
 
       <div class="hero-outro-content">
         <div class="hero-outro-img">
-          <img src="assets/img/donde-sea/avion.webp" alt="" width="848" height="1264">
+          <img src="assets/img/hero/avion-laptop.webp" alt="" width="847" height="1264" decoding="async">
         </div>
-        <div class="hero-outro-img">
-          <img src="assets/img/donde-sea/moto.webp" alt="" width="896" height="1200">
+        <div class="hero-outro-img hero-outro-img--app">
+          <img src="assets/img/hero/app-movil.webp" alt="" width="750" height="750" decoding="async">
         </div>
         <div class="hero-outro-header">
           <h3>Programo donde sea para que tu proyecto llegue a tiempo.</h3>
@@ -1968,7 +2112,7 @@ window.WSA_CONTENT = {
         <div class="intro-backdrop" aria-hidden="true"></div>
         <div class="intro-frame" aria-hidden="true">
           <!-- data-focus-x / data-focus-y: punto de la imagen hacia donde entra el zoom (0 a 1) -->
-          <img class="intro-img" src="assets/img/intro/avion-ventana.webp" alt="" width="848" height="1264" data-focus-x="0.47" data-focus-y="0.44" fetchpriority="high">
+          <img class="intro-img" src="assets/img/intro/avion-ventana.webp" alt="" width="847" height="1264" data-focus-x="0.49" data-focus-y="0.45" fetchpriority="high">
         </div>
         <h1 class="intro-title" lang="en">We create the systems of the future</h1>
         <p class="intro-cue" aria-hidden="true">Desliza para despegar</p>
@@ -2012,8 +2156,8 @@ window.WSA_CONTENT = {
       </div>
     </section>
 
-    <!-- ============ PROGRAMO DONDE SEA: cards flotantes en 3D ============ -->
-    <section class="anywhere" id="donde-sea" aria-labelledby="anywhere-title">
+    <!-- ============ MÁS PROYECTOS: cards flotantes en 3D ============ -->
+    <section class="anywhere" id="mas-proyectos" aria-labelledby="anywhere-title">
       <div class="anywhere-sticky">
         <div class="viewport-3d">
           <div class="world-3d"></div>
@@ -2021,8 +2165,8 @@ window.WSA_CONTENT = {
         <div class="depth-overlay"></div>
         <div class="noise-overlay"></div>
         <div class="anywhere-head">
-          <h2 id="anywhere-title">Programo donde sea</h2>
-          <p>Restaurante, moto, playa o avión: cambia el lugar, no la entrega. Estos son algunos de los sitios que he hecho.</p>
+          <h2 id="anywhere-title">Más Proyectos</h2>
+          <p>Más sitios que diseñé y programé para abogados, ferreterías, restaurantes, barberías y estudios de arquitectura.</p>
         </div>
         <p class="anywhere-count" aria-live="polite"><span class="anywhere-count-now"></span></p>
         <ul class="sr-only anywhere-list"></ul>
@@ -2044,7 +2188,7 @@ window.WSA_CONTENT = {
         <div class="spotlight-marquee-track">
           <div class="spotlight-marquee-item"><img src="assets/img/proyectos/jeniffer-photography-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
           <div class="spotlight-marquee-item"><img src="assets/img/proyectos/cruz-renovations-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
-          <div class="spotlight-marquee-item"><img src="assets/img/donde-sea/restaurante.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/hero/cafe.webp" alt="" width="1200" height="896" loading="lazy" decoding="async"></div>
           <div class="spotlight-marquee-item"><img src="assets/img/proyectos/huevos-habibi-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
           <div class="spotlight-marquee-item"><img src="assets/img/proyectos/aftermath-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
           <div class="spotlight-marquee-item"><img src="assets/img/proyectos/web-performance-autopsy-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
@@ -2111,7 +2255,7 @@ window.WSA_CONTENT = {
         <nav class="footer-nav" aria-label="Pie de página">
           <a href="#inicio">Inicio</a>
           <a href="#proyectos">Proyectos</a>
-          <a href="#donde-sea">Donde sea</a>
+          <a href="#mas-proyectos">Más proyectos</a>
           <a href="#contacto">Contacto</a>
         </nav>
       </div>
@@ -2128,6 +2272,21 @@ window.WSA_CONTENT = {
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <defs><radialGradient id="ig-g" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs>
             <path fill="url(#ig-g)" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.88 5.88 0 0 0-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.youtube.com/@AlejandroReyes-xd2wm" target="_blank" rel="noopener" aria-label="YouTube de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.tiktok.com/@alejandrovarelareyes256" target="_blank" rel="noopener" aria-label="TikTok de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <defs><path id="tt-p" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></defs>
+            <use href="#tt-p" fill="#25F4EE" transform="translate(-.7 -.7)"/>
+            <use href="#tt-p" fill="#FE2C55" transform="translate(.7 .7)"/>
+            <use href="#tt-p" fill="#000000"/>
           </svg>
         </a>
       </li>
@@ -2668,13 +2827,20 @@ C.proyectos.forEach((project) => {
   });
   body.append(title, type, desc, stack);
 
-  if (project.url) {
+  // "Ver proyecto" lleva al sitio publicado o al repositorio; si es privado, solo se indica
+  if (project.privado) {
+    const badge = document.createElement("p");
+    badge.className = "work-item-privado";
+    badge.textContent = project.privado === "proyecto" ? "Proyecto privado" : "Repositorio privado";
+    body.appendChild(badge);
+  } else if (project.url) {
     const link = document.createElement("a");
     link.className = "work-item-link";
     link.href = project.url;
     link.target = "_blank";
     link.rel = "noopener";
-    link.textContent = "Ver el código";
+    link.textContent = "Ver proyecto";
+    link.setAttribute("aria-label", `Ver proyecto: ${project.nombre} (se abre en otra pestaña)`);
     body.appendChild(link);
   }
 
@@ -3297,7 +3463,7 @@ whenVisible(section, (visible) => visible && start3D(), "1500px");
   <script type="module">
 /* ===== js/donde-sea.js ===== */
 /*
- * "Programo donde sea": solo las cards flotantes del hyper scroll 3D,
+ * "Más Proyectos" (antes "Programo donde sea"): solo las cards flotantes del hyper scroll 3D,
  * ahora dentro de su propia sección y con capturas de sitios web hechos.
  */
 import gsap from "gsap";

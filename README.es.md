@@ -73,7 +73,7 @@ public/                    El sitio web
   index.html               Todas las secciones y el formulario de cotización
   documento.html           Todo el sitio en un archivo (se genera con npm run documento)
   css/styles.css           Estilos
-  js/contenido.js          Textos editables: proyectos, fichas y sitios de "Programo donde sea"
+  js/contenido.js          Textos editables: proyectos, fichas y sitios de "Más Proyectos"
   js/contacto.js           Formulario de cotización
   admin/                   Panel de solicitudes
   assets/img/              Imágenes, todas en .webp
@@ -94,6 +94,5 @@ tests/                     Pruebas (node:test + supertest)
 | Archivo | Qué es | Mientras tanto se muestra |
 | --- | --- | --- |
 | `public/assets/img/marca/logo.webp` | Tu logo (moneda con `</>`) | `logo.svg`, una versión vectorial |
-| `public/assets/img/hero/escritorio.webp` | Tu foto programando en el escritorio | La foto del restaurante |
 
 Después de cambiar algo en `public/`, regenera el documento único con `npm run documento`.

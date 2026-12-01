@@ -1,5 +1,5 @@
 /*
- * "Programo donde sea": solo las cards flotantes del hyper scroll 3D,
+ * "Más Proyectos" (antes "Programo donde sea"): solo las cards flotantes del hyper scroll 3D,
  * ahora dentro de su propia sección y con capturas de sitios web hechos.
  */
 import gsap from "gsap";
