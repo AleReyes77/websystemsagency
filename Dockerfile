@@ -1,7 +1,7 @@
 # Imagen de producción de Web Systems Agency (sitio + API)
 
 # ---------- 1. Construcción: minifica el sitio (sin comentarios ni mapas de código) ----------
-FROM node:24-alpine AS construccion
+FROM node:25-alpine AS construccion
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -10,7 +10,7 @@ COPY scripts ./scripts
 RUN npm run build
 
 # ---------- 2. Imagen final: solo dependencias de producción, el servidor y el sitio construido ----------
-FROM node:24-alpine
+FROM node:25-alpine
 
 ENV NODE_ENV=production
 WORKDIR /app
