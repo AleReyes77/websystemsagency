@@ -59,3 +59,35 @@ jobs:
         run: |
           docker exec wsa ls /app/data/respaldos
           if docker exec wsa sh -c 'echo x > /app/server/app.js' 2>/dev/null; then echo "el código se puede modificar"; exit 1; fi
+
+  produccion:
+    name: HTTPS con Caddy (docker compose)
+    runs-on: ubuntu-latest
+    needs: pruebas
+    env:
+      DOMINIO: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Secretos de prueba en archivos (como en producción)
+        run: |
+          mkdir -p secretos
+          node --input-type=module -e "import { hashToken } from './server/lib/credenciales.js'; console.log(hashToken('token-de-ci-suficientemente-largo-123'))" > secretos/admin_token_hash
+          node --input-type=module -e "import { nuevoSecreto } from './server/lib/totp.js'; console.log(nuevoSecreto())" > secretos/admin_totp_secret
+          openssl rand -hex 32 > secretos/ip_salt
+          chmod 644 secretos/*
+      - run: docker compose up -d --build --wait
+      - name: HTTPS responde, HTTP redirige y la app no queda expuesta
+        run: |
+          curl -fsSk https://localhost/api/salud
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)
+          echo "http://localhost -> $codigo"
+          [ "$codigo" = 308 ] || [ "$codigo" = 301 ] || exit 1
+          if curl -s --max-time 3 http://localhost:3000/api/salud; then echo "la app quedó expuesta"; exit 1; fi
+          curl -fsSk https://localhost/api/admin/acceso | grep -q '"dosPasos":true'
+          curl -fsSkI https://localhost/ | grep -i "strict-transport-security"
+          curl -fsSk https://localhost/robots.txt | grep -q "Sitemap: https://localhost/sitemap.xml"
+      - if: failure()
+        run: docker compose logs

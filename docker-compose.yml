@@ -1,0 +1,63 @@
+# Producción con HTTPS automático. Caddy recibe todo el tráfico (puertos 80 y 443), obtiene el
+# certificado gratis de Let's Encrypt, redirige HTTP a HTTPS y le pasa las peticiones a la app,
+# que nunca queda expuesta a internet. Los secretos se leen de archivos, no de variables.
+#
+# Uso (ver README, sección Publicar):
+#   DOMINIO=websystemsagency.com docker compose up -d --build
+name: websystemsagency
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    # Contenedor inmutable: sistema de archivos de solo lectura, sin privilegios ni capacidades extra
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: "1"
+      SITIO_URL: https://${DOMINIO:?Define DOMINIO, por ejemplo DOMINIO=websystemsagency.com}
+      ADMIN_TOKEN_HASH_FILE: /run/secrets/admin_token_hash
+      ADMIN_TOTP_SECRET_FILE: /run/secrets/admin_totp_secret
+      IP_SALT_FILE: /run/secrets/ip_salt
+    secrets: [admin_token_hash, admin_totp_secret, ip_salt]
+    volumes:
+      - datos:/app/data
+    # Solo accesible para Caddy dentro de la red interna
+    expose: ["3000"]
+    networks: [interna]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [interna]
+
+secrets:
+  admin_token_hash:
+    file: ./secretos/admin_token_hash
+  admin_totp_secret:
+    file: ./secretos/admin_totp_secret
+  ip_salt:
+    file: ./secretos/ip_salt
+
+volumes:
+  datos: {}
+  caddy_datos: {}
+  caddy_config: {}
+
+networks:
+  interna: {}

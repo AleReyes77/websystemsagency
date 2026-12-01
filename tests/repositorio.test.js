@@ -34,7 +34,8 @@ const PATRONES_DE_SECRETOS = [
   ["token de Slack", /\bxox[baprs]-[0-9A-Za-z-]{10,}/],
   ["llave de OpenAI o Anthropic", /\bsk-(proj-|ant-)?[A-Za-z0-9_-]{32,}/],
   ["contraseña en una URL", /\b[a-z]+:\/\/[^\s:@/]+:[^\s:@/]{6,}@/i],
-  ["valor real en una variable secreta", /^[ \t]*(ADMIN_TOKEN|ADMIN_TOTP_SECRET|IP_SALT|SMTP_PASS)[ \t]*=[ \t]*(?![$<])\S{8,}/m],
+  ["valor real en una variable secreta", /^[ \t]*(ADMIN_TOKEN|ADMIN_TOKEN_HASH|ADMIN_TOTP_SECRET|IP_SALT|SMTP_PASS|RESPALDO_CLAVE)[ \t]*=[ \t]*(?![$<])\S{8,}/m],
+  ["hash del token del panel", /\bscrypt:\d+:\d+:\d+:[A-Za-z0-9_-]{16,}:[A-Za-z0-9_-]{40,}/],
 ];
 
 describe("repositorio", () => {

@@ -1,0 +1,17 @@
+# Caddy delante de la app: HTTPS automático (Let's Encrypt), redirección de HTTP a HTTPS,
+# compresión y proxy hacia la app por la red interna de Docker.
+{$DOMINIO} {
+	encode zstd gzip
+
+	# Nada más grande que 1 MB llega a la app (el formulario pesa unos pocos KB)
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		# No revelar qué servidor se usa
+		-Server
+	}
+
+	reverse_proxy app:3000
+}

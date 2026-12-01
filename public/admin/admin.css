@@ -138,3 +138,7 @@ td small { display: block; color: var(--suave); }
 .errores-lista small { color: var(--suave); }
 .errores-lista pre { white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: var(--suave); background: var(--fondo); border-radius: 6px; padding: 0.5rem; max-height: 8rem; overflow: auto; }
 .metrica-alerta b { color: var(--rojo); }
+
+/* Avisos y estado de carga */
+.panel-aviso { margin-bottom: 1rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid rgba(255, 122, 122, 0.45); color: var(--rojo); background: rgba(255, 122, 122, 0.08); font-size: 0.9rem; }
+.lista[aria-busy="true"] tbody { opacity: 0.45; transition: opacity 0.2s; }

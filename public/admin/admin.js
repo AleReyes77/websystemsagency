@@ -1,10 +1,17 @@
-// Panel de solicitudes: se entra con el token (y el código de verificación en dos pasos) y el servidor
-// entrega una llave de sesión temporal, que es lo único que se guarda, y solo en esta pestaña.
+// Panel de solicitudes: se entra con el token y el código de verificación en dos pasos. La sesión vive
+// en una cookie HttpOnly que pone el servidor: este código no la ve ni la guarda en ningún lado.
 const $ = (sel) => document.querySelector(sel);
-const CLAVE = "wsa-admin-sesion";
-sessionStorage.removeItem("wsa-admin-token"); // versiones anteriores guardaban el token completo
+// Versiones anteriores guardaban el token o la sesión en el navegador: se borran
+sessionStorage.removeItem("wsa-admin-token");
+sessionStorage.removeItem("wsa-admin-sesion");
 
-const estado = { sesion: sessionStorage.getItem(CLAVE) || "", pagina: 1, filtro: "", q: "", seleccion: null, catalogo: null };
+const estado = { conectado: false, pagina: 1, filtro: "", q: "", seleccion: null, catalogo: null };
+
+// Aviso visible cuando algo no carga (en vez de fallar en silencio)
+function avisar(texto = "") {
+  $("#panel-aviso").textContent = texto;
+  $("#panel-aviso").hidden = !texto;
+}
 
 // ---------- Utilidades ----------
 const fecha = (iso) =>
@@ -22,17 +29,28 @@ function el(etiqueta, atributos = {}, ...hijos) {
 }
 
 async function api(ruta, opciones = {}) {
-  const respuesta = await fetch(`/api/admin${ruta}`, {
-    ...opciones,
-    headers: { Authorization: `Bearer ${estado.sesion}`, ...(opciones.body ? { "Content-Type": "application/json" } : {}) },
-  });
+  let respuesta;
+  try {
+    respuesta = await fetch(`/api/admin${ruta}`, {
+      ...opciones,
+      credentials: "same-origin",
+      headers: opciones.body ? { "Content-Type": "application/json" } : {},
+    });
+  } catch (error) {
+    avisar("No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.");
+    throw error;
+  }
   if (respuesta.status === 401) {
-    salir("La sesión terminó. Vuelve a entrar.");
+    salir(estado.conectado ? "La sesión venció. Vuelve a entrar." : "");
     throw new Error("no autorizado");
   }
   if (respuesta.status === 204) return null;
   const cuerpo = respuesta.headers.get("content-type")?.includes("json") ? await respuesta.json() : await respuesta.blob();
-  if (!respuesta.ok) throw Object.assign(new Error(cuerpo.mensaje || "Error"), { cuerpo, estado: respuesta.status });
+  if (!respuesta.ok) {
+    avisar(cuerpo.mensaje || "Algo falló en el servidor. Intenta de nuevo en un momento.");
+    throw Object.assign(new Error(cuerpo.mensaje || "Error"), { cuerpo, estado: respuesta.status });
+  }
+  avisar("");
   return cuerpo;
 }
 
@@ -69,8 +87,6 @@ $("#form-acceso").addEventListener("submit", async (e) => {
       $("#acceso-error").textContent = cuerpo.mensaje || "No se pudo entrar.";
       return;
     }
-    estado.sesion = cuerpo.sesion;
-    sessionStorage.setItem(CLAVE, estado.sesion);
     $("#token").value = "";
     $("#codigo").value = "";
     await iniciar();
@@ -80,21 +96,22 @@ $("#form-acceso").addEventListener("submit", async (e) => {
 });
 
 function salir(mensaje = "") {
-  estado.sesion = "";
-  sessionStorage.removeItem(CLAVE);
+  estado.conectado = false;
+  avisar("");
   $("#panel").hidden = true;
   $("#salir").hidden = true;
   $("#acceso").hidden = false;
   $("#acceso-error").textContent = mensaje;
 }
 $("#salir").addEventListener("click", async () => {
-  // Cierra la sesión también en el servidor
-  await fetch("/api/admin/sesion", { method: "DELETE", headers: { Authorization: `Bearer ${estado.sesion}` } }).catch(() => {});
+  // Cierra la sesión también en el servidor (y borra la cookie)
+  await fetch("/api/admin/sesion", { method: "DELETE", credentials: "same-origin" }).catch(() => {});
   salir();
 });
 
 async function iniciar() {
   estado.catalogo = await api("/catalogo");
+  estado.conectado = true;
   const select = $("#filtro-estado");
   select.length = 1;
   for (const [valor, texto] of Object.entries(estado.catalogo.estados)) select.append(el("option", { value: valor }, texto));
@@ -161,7 +178,15 @@ async function cargarLista() {
   const params = new URLSearchParams({ pagina: estado.pagina, porPagina: 20 });
   if (estado.filtro) params.set("estado", estado.filtro);
   if (estado.q) params.set("q", estado.q);
-  const r = await api(`/solicitudes?${params}`);
+  // Estado de carga mientras llega la lista
+  $(".lista").setAttribute("aria-busy", "true");
+  $("#pagina-info").textContent = "Cargando…";
+  let r;
+  try {
+    r = await api(`/solicitudes?${params}`);
+  } finally {
+    $(".lista").removeAttribute("aria-busy");
+  }
   const filas = r.datos.map((s) =>
     el(
       "tr",
@@ -286,4 +311,5 @@ async function abrirDetalle(id) {
 }
 
 // ---------- Arranque ----------
-if (estado.sesion) iniciar().catch(() => salir());
+// Si ya hay una sesión (cookie), entra directo; si no, se queda en el formulario de acceso
+iniciar().catch(() => {});

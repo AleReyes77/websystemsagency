@@ -3,6 +3,7 @@
 import { crearApp } from "./app.js";
 import { cargarConfig } from "./config.js";
 import { abrirBaseDeDatos } from "./db.js";
+import { crearCorreo } from "./lib/correo.js";
 import { crearRegistro } from "./lib/registro.js";
 import { programarRespaldos } from "./lib/respaldos.js";
 
@@ -16,17 +17,22 @@ try {
 
 const registro = crearRegistro(config.nivelRegistro);
 const db = abrirBaseDeDatos(config.rutaBaseDeDatos);
-const app = crearApp({ config, db, registro });
+const correo = crearCorreo(config.smtp, registro);
+const app = crearApp({ config, db, registro, correo });
 
-if (!config.adminToken) registro.aviso("ADMIN_TOKEN no está definido: el panel /admin queda desactivado");
-if (config.adminToken && !config.totpSecreto) {
+if (!config.panelConfigurado) registro.aviso("ADMIN_TOKEN_HASH no está definido: el panel /admin queda desactivado (npm run token)");
+if (config.panelConfigurado && !config.totpSecreto) {
   if (config.exige2fa) registro.aviso("ADMIN_TOTP_SECRET no está definido: el panel queda bloqueado hasta activar la verificación en dos pasos (npm run 2fa)");
   else registro.aviso("Panel sin verificación en dos pasos: actívala con npm run 2fa antes de publicar");
 }
+if (config.tokenEnTextoPlano && config.produccion) registro.aviso("ADMIN_TOKEN está en texto plano: usa ADMIN_TOKEN_HASH (npm run token)");
 if (config.salIpGenerada && config.produccion) registro.aviso("IP_SALT no está definido: se generó uno temporal");
 if (!config.smtp) registro.info("SMTP no configurado: las solicitudes y los errores solo se guardan en la base de datos");
+if (config.respaldos.activos && !config.respaldos.clave && config.produccion) {
+  registro.aviso("Sin copia de los respaldos fuera del servidor: define RESPALDO_CLAVE y SMTP, o descárgalos desde el panel");
+}
 
-const detenerRespaldos = config.respaldos.activos ? programarRespaldos({ db, config, registro }) : () => {};
+const detenerRespaldos = config.respaldos.activos ? programarRespaldos({ db, config, registro, correo }) : () => {};
 
 const servidor = app.listen(config.puerto, config.host, () => {
   registro.info("servidor listo", { url: `http://localhost:${config.puerto}`, entorno: config.entorno, carpeta: config.carpetaPublica });

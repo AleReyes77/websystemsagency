@@ -1,8 +1,9 @@
 // Respaldos de la base de datos: copia consistente con VACUUM INTO (funciona con el servidor encendido)
 // y comprobación de que la copia se puede abrir, está íntegra y tiene los datos.
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { cifrar } from "./cifrado.js";
 
 const PREFIJO = "respaldo-";
 const entreComillas = (ruta) => `'${String(ruta).replaceAll("'", "''")}'`;
@@ -37,11 +38,20 @@ export function respaldoDiario({ db, carpeta, conservar = 14, fecha = new Date()
 }
 
 // Al arrancar y después cada 24 horas
-export function programarRespaldos({ db, config, registro }) {
-  const correr = () => {
+// Con RESPALDO_CLAVE y SMTP, además se envía por correo una copia cifrada (queda fuera del servidor)
+export async function enviarCopiaCifrada({ resultado, clave, correo }) {
+  const nombre = `${basename(resultado.ruta)}.cifrado`;
+  const contenido = cifrar(readFileSync(resultado.ruta), clave);
+  await correo.enviarRespaldo({ nombre, contenido, solicitudes: resultado.solicitudes });
+  return nombre;
+}
+
+export function programarRespaldos({ db, config, registro, correo }) {
+  const correr = async () => {
     try {
       const r = respaldoDiario({ db, carpeta: config.respaldos.carpeta, conservar: config.respaldos.conservar });
       registro.info("respaldo creado", { archivo: r.ruta, solicitudes: r.solicitudes, bytes: r.bytes });
+      if (config.respaldos.clave && correo?.activo) await enviarCopiaCifrada({ resultado: r, clave: config.respaldos.clave, correo });
     } catch (error) {
       registro.error("falló el respaldo de la base de datos", { error });
     }

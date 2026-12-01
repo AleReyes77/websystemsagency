@@ -26,7 +26,7 @@ const PAUSA_AVISOS_DE_ERROR_MS = 15 * 60_000;
 
 export function crearCorreo(smtp, registro) {
   if (!smtp) {
-    return { activo: false, notificarSolicitud: async () => false, notificarError: async () => false };
+    return { activo: false, notificarSolicitud: async () => false, notificarError: async () => false, enviarRespaldo: async () => false };
   }
 
   const transporte = nodemailer.createTransport({
@@ -83,5 +83,22 @@ export function crearCorreo(smtp, registro) {
     return true;
   }
 
-  return { activo: true, notificarSolicitud, notificarError };
+  // Copia del respaldo diario, ya cifrada, para que exista fuera del servidor
+  async function enviarRespaldo({ nombre, contenido, solicitudes }) {
+    await transporte.sendMail({
+      from: smtp.remitente,
+      to: smtp.destino,
+      subject: unaLinea(`Respaldo cifrado de Web Systems Agency: ${nombre}`),
+      text: [
+        `Adjunto va el respaldo de hoy (${solicitudes} solicitudes), cifrado con tu RESPALDO_CLAVE.`,
+        "Guárdalo en otro lugar (Google Drive, OneDrive o un disco). Para restaurarlo:",
+        "npm run restaurar -- ruta/al/archivo.db.cifrado --confirmar",
+      ].join("\n"),
+      attachments: [{ filename: nombre, content: contenido, contentType: "application/octet-stream" }],
+    });
+    registro.info("respaldo cifrado enviado por correo", { archivo: nombre });
+    return true;
+  }
+
+  return { activo: true, notificarSolicitud, notificarError, enviarRespaldo };
 }
