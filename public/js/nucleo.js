@@ -32,7 +32,7 @@ if (!reduced) {
 
 // Enlaces internos (#proyectos, #contacto…) con el mismo scroll suave
 document.addEventListener("click", (event) => {
-  const link = event.target.closest('a[href^="#"]');
+  const link = event.target.closest?.('a[href^="#"]');
   if (!link || link.hasAttribute("data-abrir-cotizacion")) return;
   const id = link.getAttribute("href");
   const target = id.length > 1 && document.querySelector(id);

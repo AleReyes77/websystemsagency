@@ -4,6 +4,7 @@ import { crearApp } from "./app.js";
 import { cargarConfig } from "./config.js";
 import { abrirBaseDeDatos } from "./db.js";
 import { crearRegistro } from "./lib/registro.js";
+import { programarRespaldos } from "./lib/respaldos.js";
 
 let config;
 try {
@@ -18,11 +19,17 @@ const db = abrirBaseDeDatos(config.rutaBaseDeDatos);
 const app = crearApp({ config, db, registro });
 
 if (!config.adminToken) registro.aviso("ADMIN_TOKEN no está definido: el panel /admin queda desactivado");
+if (config.adminToken && !config.totpSecreto) {
+  if (config.exige2fa) registro.aviso("ADMIN_TOTP_SECRET no está definido: el panel queda bloqueado hasta activar la verificación en dos pasos (npm run 2fa)");
+  else registro.aviso("Panel sin verificación en dos pasos: actívala con npm run 2fa antes de publicar");
+}
 if (config.salIpGenerada && config.produccion) registro.aviso("IP_SALT no está definido: se generó uno temporal");
-if (!config.smtp) registro.info("SMTP no configurado: las solicitudes solo se guardan en la base de datos");
+if (!config.smtp) registro.info("SMTP no configurado: las solicitudes y los errores solo se guardan en la base de datos");
+
+const detenerRespaldos = config.respaldos.activos ? programarRespaldos({ db, config, registro }) : () => {};
 
 const servidor = app.listen(config.puerto, config.host, () => {
-  registro.info("servidor listo", { url: `http://localhost:${config.puerto}`, entorno: config.entorno });
+  registro.info("servidor listo", { url: `http://localhost:${config.puerto}`, entorno: config.entorno, carpeta: config.carpetaPublica });
 });
 servidor.keepAliveTimeout = 65_000;
 servidor.headersTimeout = 66_000;
@@ -32,6 +39,7 @@ function apagar(senal) {
   if (cerrando) return;
   cerrando = true;
   registro.info("apagando", { senal });
+  detenerRespaldos();
   servidor.close(() => {
     db.close();
     registro.info("apagado completo");

@@ -47,11 +47,12 @@ function cerrar() {
 
 dialogo.addEventListener("close", () => lenis?.start());
 dialogo.addEventListener("click", (e) => {
-  if (e.target === dialogo || e.target.closest("[data-cerrar]")) cerrar();
+  if (e.target === dialogo || e.target.closest?.("[data-cerrar]")) cerrar();
 });
 
 document.addEventListener("click", (e) => {
-  const disparador = e.target.closest("[data-abrir-cotizacion]");
+  // closest?.: algunos clics sintéticos (extensiones, lectores) no vienen de un elemento
+  const disparador = e.target.closest?.("[data-abrir-cotizacion]");
   if (!disparador) return;
   e.preventDefault();
   e.stopPropagation();

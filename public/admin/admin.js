@@ -1,8 +1,10 @@
-// Panel de solicitudes: habla con /api/admin usando el token guardado solo en esta pestaña.
+// Panel de solicitudes: se entra con el token (y el código de verificación en dos pasos) y el servidor
+// entrega una llave de sesión temporal, que es lo único que se guarda, y solo en esta pestaña.
 const $ = (sel) => document.querySelector(sel);
-const CLAVE = "wsa-admin-token";
+const CLAVE = "wsa-admin-sesion";
+sessionStorage.removeItem("wsa-admin-token"); // versiones anteriores guardaban el token completo
 
-const estado = { token: sessionStorage.getItem(CLAVE) || "", pagina: 1, filtro: "", q: "", seleccion: null, catalogo: null };
+const estado = { sesion: sessionStorage.getItem(CLAVE) || "", pagina: 1, filtro: "", q: "", seleccion: null, catalogo: null };
 
 // ---------- Utilidades ----------
 const fecha = (iso) =>
@@ -22,10 +24,10 @@ function el(etiqueta, atributos = {}, ...hijos) {
 async function api(ruta, opciones = {}) {
   const respuesta = await fetch(`/api/admin${ruta}`, {
     ...opciones,
-    headers: { Authorization: `Bearer ${estado.token}`, ...(opciones.body ? { "Content-Type": "application/json" } : {}) },
+    headers: { Authorization: `Bearer ${estado.sesion}`, ...(opciones.body ? { "Content-Type": "application/json" } : {}) },
   });
   if (respuesta.status === 401) {
-    salir("El token ya no es válido. Vuelve a entrar.");
+    salir("La sesión terminó. Vuelve a entrar.");
     throw new Error("no autorizado");
   }
   if (respuesta.status === 204) return null;
@@ -37,29 +39,59 @@ async function api(ruta, opciones = {}) {
 const etiqueta = (grupo, clave) => estado.catalogo?.[grupo]?.[clave] || clave || "";
 
 // ---------- Acceso ----------
+const mostrarCodigo = (visible) => {
+  $("#campo-codigo").hidden = !visible;
+  $("#codigo").required = visible;
+};
+
+// ¿El servidor pide el código de verificación en dos pasos?
+fetch("/api/admin/acceso")
+  .then((r) => r.json())
+  .then((a) => {
+    mostrarCodigo(a.dosPasos);
+    if (!a.disponible && a.mensaje) $("#acceso-error").textContent = a.mensaje;
+  })
+  .catch(() => {});
+
 $("#form-acceso").addEventListener("submit", async (e) => {
   e.preventDefault();
-  estado.token = $("#token").value.trim();
   $("#acceso-error").textContent = "";
   try {
+    const respuesta = await fetch("/api/admin/sesion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: $("#token").value.trim(), codigo: $("#codigo").value.trim() }),
+    });
+    const cuerpo = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      if (cuerpo.error === "falta_codigo") mostrarCodigo(true);
+      if (cuerpo.error === "falta_codigo" || cuerpo.error === "codigo_invalido") $("#codigo").focus();
+      $("#acceso-error").textContent = cuerpo.mensaje || "No se pudo entrar.";
+      return;
+    }
+    estado.sesion = cuerpo.sesion;
+    sessionStorage.setItem(CLAVE, estado.sesion);
+    $("#token").value = "";
+    $("#codigo").value = "";
     await iniciar();
-    sessionStorage.setItem(CLAVE, estado.token);
   } catch (error) {
-    if (error.estado === 503) $("#acceso-error").textContent = error.message;
-    else if (error.estado === 429) $("#acceso-error").textContent = error.message;
-    else if (error.message !== "no autorizado") $("#acceso-error").textContent = "No se pudo conectar con el servidor.";
+    if (error.message !== "no autorizado") $("#acceso-error").textContent = "No se pudo conectar con el servidor.";
   }
 });
 
 function salir(mensaje = "") {
-  estado.token = "";
+  estado.sesion = "";
   sessionStorage.removeItem(CLAVE);
   $("#panel").hidden = true;
   $("#salir").hidden = true;
   $("#acceso").hidden = false;
   $("#acceso-error").textContent = mensaje;
 }
-$("#salir").addEventListener("click", () => salir());
+$("#salir").addEventListener("click", async () => {
+  // Cierra la sesión también en el servidor
+  await fetch("/api/admin/sesion", { method: "DELETE", headers: { Authorization: `Bearer ${estado.sesion}` } }).catch(() => {});
+  salir();
+});
 
 async function iniciar() {
   estado.catalogo = await api("/catalogo");
@@ -69,20 +101,60 @@ async function iniciar() {
   $("#acceso").hidden = true;
   $("#panel").hidden = false;
   $("#salir").hidden = false;
-  await Promise.all([cargarMetricas(), cargarLista()]);
+  await Promise.all([cargarMetricas(), cargarLista(), cargarErrores()]);
 }
 
 // ---------- Métricas ----------
 async function cargarMetricas() {
   const m = await api("/estadisticas");
-  const caja = (valor, texto) => el("div", { class: "metrica" }, el("b", {}, String(valor)), el("span", {}, texto));
+  const caja = (valor, texto, clase = "") => el("div", { class: `metrica ${clase}`.trim() }, el("b", {}, String(valor)), el("span", {}, texto));
   $("#metricas").replaceChildren(
     caja(m.total, "Solicitudes"),
     caja(m.porEstado.nueva || 0, "Nuevas sin responder"),
     caja(m.ultimos30Dias, "Últimos 30 días"),
-    caja(m.porEstado.ganada || 0, "Ganadas")
+    caja(m.porEstado.ganada || 0, "Ganadas"),
+    caja(m.errores || 0, "Errores del sitio", m.errores ? "metrica-alerta" : "")
   );
 }
+
+// ---------- Errores del sitio ----------
+async function cargarErrores() {
+  const { datos } = await api("/errores");
+  $("#errores-vacio").hidden = datos.length > 0;
+  $("#errores-revisados").hidden = datos.length === 0;
+  $("#errores-lista").replaceChildren(
+    ...datos.map((e) =>
+      el(
+        "li",
+        {},
+        el("b", {}, e.mensaje),
+        el("small", {}, `${e.origen === "servidor" ? "Servidor" : "Navegador"} · ${e.veces} ${e.veces === 1 ? "vez" : "veces"} · última: ${fecha(e.ultimaVez)}${e.pagina ? ` · ${e.pagina}` : ""}`),
+        e.detalle ? el("pre", {}, e.detalle) : null,
+        e.navegador ? el("small", {}, e.navegador) : null
+      )
+    )
+  );
+}
+
+$("#errores-revisados").addEventListener("click", async () => {
+  if (!confirm("¿Marcar todos los errores como revisados? Se quitarán de la lista.")) return;
+  await api("/errores", { method: "DELETE" });
+  await Promise.all([cargarErrores(), cargarMetricas()]);
+});
+
+// ---------- Respaldo ----------
+$("#respaldo").addEventListener("click", async () => {
+  const boton = $("#respaldo");
+  boton.disabled = true;
+  try {
+    const archivo = await api("/respaldo");
+    const enlace = el("a", { href: URL.createObjectURL(archivo), download: `websystemsagency-${new Date().toISOString().slice(0, 10)}.db` });
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+  } finally {
+    boton.disabled = false;
+  }
+});
 
 // ---------- Lista ----------
 async function cargarLista() {
@@ -214,4 +286,4 @@ async function abrirDetalle(id) {
 }
 
 // ---------- Arranque ----------
-if (estado.token) iniciar().catch(() => salir());
+if (estado.sesion) iniciar().catch(() => salir());

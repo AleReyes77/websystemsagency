@@ -4,3 +4,15 @@ data/
 coverage/
 .DS_Store
 Thumbs.db
+dist/
+# Nunca subir secretos, bases de datos, respaldos ni registros
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.bak
+*.log
+*.pem
+*.key

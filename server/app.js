@@ -8,16 +8,24 @@ import { crearRegistro } from "./lib/registro.js";
 import { limitesDeLaApi } from "./middleware/limites.js";
 import { cors, registrarPeticiones } from "./middleware/peticiones.js";
 import { permisos, seguridad } from "./middleware/seguridad.js";
+import { crearSesiones } from "./lib/sesiones.js";
+import { crearRepositorioErrores } from "./repositorios/errores.js";
 import { crearRepositorioSolicitudes } from "./repositorios/solicitudes.js";
 import { rutasAdmin } from "./routes/admin.js";
 import { rutasPublicas } from "./routes/publico.js";
 
+// Rutas que empiezan con punto (/.git, /.env…) salvo /.well-known/, y extensiones de respaldos, bases de datos,
+// registros, mapas de código fuente y comprimidos
+const ARCHIVO_PROHIBIDO = /(^|\/)\.(?!well-known\/)|\.(map|bak|old|orig|sql|db|sqlite3?|log|env|swp|zip|tar|gz|7z|rar)$/i;
+
 export function crearApp({ config, db, registro = crearRegistro(config.nivelRegistro), correo, reloj } = {}) {
   const app = express();
   const solicitudes = crearRepositorioSolicitudes(db, reloj);
+  const errores = crearRepositorioErrores(db, reloj);
+  const sesiones = crearSesiones();
   correo ??= crearCorreo(config.smtp, registro);
   const limites = limitesDeLaApi(config);
-  const deps = { config, db, solicitudes, correo, registro, limites };
+  const deps = { config, db, solicitudes, errores, sesiones, correo, registro, limites };
 
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy);
@@ -27,6 +35,9 @@ export function crearApp({ config, db, registro = crearRegistro(config.nivelRegi
   app.use(seguridad(config));
   app.use(permisos);
   app.use(compression());
+
+  // Nunca se sirven archivos ocultos (.git, .env), respaldos, bases de datos, registros ni mapas de código
+  app.use((req, res, next) => (ARCHIVO_PROHIBIDO.test(req.path) ? res.status(404).type("text").send("No encontrado") : next()));
 
   // ---------- API ----------
   app.use("/api", cors(config.origenesPermitidos));
@@ -66,6 +77,17 @@ export function crearApp({ config, db, registro = crearRegistro(config.nivelRegi
       return res.status(413).json({ ok: false, error: "demasiado_grande", mensaje: "El mensaje es demasiado largo." });
     }
     registro.error("error no controlado", { id: req.id, ruta: req.path, error });
+    try {
+      const { nuevo } = errores.registrar({
+        origen: "servidor",
+        mensaje: error?.message || String(error),
+        detalle: String(error?.stack || "").split("\n").slice(0, 6).join("\n"),
+        pagina: `${req.method} ${req.path}`,
+      });
+      if (nuevo) correo.notificarError?.({ origen: "servidor", mensaje: error?.message || String(error), pagina: req.path }).catch(() => {});
+    } catch {
+      // si la base de datos es la que falla, queda al menos en el registro
+    }
     res.status(500).json({ ok: false, error: "error_interno", mensaje: "Algo falló de nuestro lado.", id: req.id });
   });
 

@@ -2,13 +2,18 @@
   "name": "websystemsagency",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Web Systems Agency: agencia y portafolio de desarrollo web, software y apps móviles.",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
     "dev": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
     "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec \"tests/**/*.test.js\"",
+    "build": "node scripts/construir.mjs",
     "documento": "node scripts/generar-documento.mjs",
-    "token": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\""
+    "token": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\"",
+    "2fa": "node scripts/crear-2fa.mjs",
+    "respaldo": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/respaldar.mjs",
+    "restaurar": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/restaurar.mjs"
   },
   "dependencies": {
     "compression": "^1.8.2",
@@ -19,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "supertest": "^7.3.2"
   },
   "type": "module",

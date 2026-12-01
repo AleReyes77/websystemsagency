@@ -22,8 +22,11 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # Incluye: secretos en el repositorio, imágenes, enlaces rotos, documento.html al día,
+      # verificación en dos pasos, respaldos, errores, archivos prohibidos y el sitio minificado
       - run: npm test
-      - run: npm audit --omit=dev --audit-level=high
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: npm audit --omit=dev --audit-level=high
 
   docker:
     name: Imagen Docker
@@ -32,12 +35,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t websystemsagency .
-      - name: Arranca y responde /api/salud
+      - name: Arranca con permisos mínimos (solo lectura, sin privilegios) y responde
         run: |
-          docker run -d --name wsa -p 3000:3000 -e ADMIN_TOKEN=token-de-ci-suficientemente-largo-123 websystemsagency
+          docker run -d --name wsa -p 3000:3000 \
+            --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            -v wsa-datos:/app/data \
+            -e ADMIN_TOKEN=token-de-ci-suficientemente-largo-123 \
+            websystemsagency
           for i in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:3000/api/salud; then exit 0; fi
+            if curl -fsS http://127.0.0.1:3000/api/salud; then break; fi
+            if [ "$i" = 20 ]; then docker logs wsa; exit 1; fi
             sleep 1
           done
-          docker logs wsa
-          exit 1
+      - name: No expone archivos privados y publica el código minificado
+        run: |
+          for ruta in /.env /.git/config /package.json /server/config.js /js/nucleo.js.map /data/websystemsagency.db; do
+            estado=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$ruta")
+            echo "$ruta -> $estado"
+            [ "$estado" = 404 ] || exit 1
+          done
+          if curl -fsS http://127.0.0.1:3000/js/vigia.js | grep -q "Vigía de errores"; then echo "el JS no está minificado"; exit 1; fi
+      - name: Creó el respaldo de la base de datos y no puede modificar su propio código
+        run: |
+          docker exec wsa ls /app/data/respaldos
+          if docker exec wsa sh -c 'echo x > /app/server/app.js' 2>/dev/null; then echo "el código se puede modificar"; exit 1; fi

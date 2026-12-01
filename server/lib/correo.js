@@ -21,9 +21,12 @@ export function resumenSolicitud(s) {
   ].filter(([, v]) => v);
 }
 
+// Como máximo un aviso de error cada 15 minutos (y solo la primera vez que aparece cada error)
+const PAUSA_AVISOS_DE_ERROR_MS = 15 * 60_000;
+
 export function crearCorreo(smtp, registro) {
   if (!smtp) {
-    return { activo: false, notificarSolicitud: async () => false };
+    return { activo: false, notificarSolicitud: async () => false, notificarError: async () => false };
   }
 
   const transporte = nodemailer.createTransport({
@@ -58,5 +61,27 @@ export function crearCorreo(smtp, registro) {
     return true;
   }
 
-  return { activo: true, notificarSolicitud };
+  let ultimoAvisoDeError = 0;
+  async function notificarError({ origen, mensaje, pagina = "" }) {
+    if (Date.now() - ultimoAvisoDeError < PAUSA_AVISOS_DE_ERROR_MS) return false;
+    ultimoAvisoDeError = Date.now();
+    const lugar = origen === "servidor" ? "el servidor" : "el navegador de un visitante";
+    await transporte.sendMail({
+      from: smtp.remitente,
+      to: smtp.destino,
+      subject: unaLinea(`Error nuevo en el sitio: ${mensaje}`).slice(0, 150),
+      text: [
+        `Apareció un error nuevo en ${lugar}.`,
+        "",
+        `Mensaje: ${unaLinea(mensaje)}`,
+        pagina ? `Página: ${unaLinea(pagina)}` : "",
+        "",
+        "Revisa la sección Errores del sitio en el panel /admin.",
+      ].join("\n"),
+    });
+    registro.info("aviso de error enviado por correo");
+    return true;
+  }
+
+  return { activo: true, notificarSolicitud, notificarError };
 }

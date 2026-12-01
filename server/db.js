@@ -37,6 +37,22 @@ const MIGRACIONES = [
   );
   CREATE INDEX idx_historial_solicitud ON historial (solicitud_id, fecha);
   `,
+  // 2: errores del sitio (navegador de los visitantes y servidor), agrupados por "huella"
+  `
+  CREATE TABLE errores (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    huella       TEXT NOT NULL UNIQUE,
+    origen       TEXT NOT NULL CHECK (origen IN ('navegador', 'servidor')),
+    mensaje      TEXT NOT NULL,
+    detalle      TEXT NOT NULL DEFAULT '',
+    pagina       TEXT NOT NULL DEFAULT '',
+    navegador    TEXT NOT NULL DEFAULT '',
+    veces        INTEGER NOT NULL DEFAULT 1,
+    primera_vez  TEXT NOT NULL,
+    ultima_vez   TEXT NOT NULL
+  );
+  CREATE INDEX idx_errores_ultima ON errores (ultima_vez DESC);
+  `,
 ];
 
 export function abrirBaseDeDatos(ruta) {
