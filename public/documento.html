@@ -68,6 +68,8 @@
   box-sizing: border-box;
 }
 
+[hidden] { display: none !important; }
+
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -1268,8 +1270,150 @@ a { color: inherit; }
 
 .spotlight-cta:hover { background: #fff; color: #000; }
 
-.spotlight-cta--wa { background: #fff; color: #000; }
-.spotlight-cta--wa:hover { background: transparent; color: #fff; }
+.spotlight-cta--principal { background: #fff; color: #000; }
+.spotlight-cta--principal:hover { background: transparent; color: #fff; }
+
+/* =====================================================================
+   Formulario de cotización (diálogo)
+   ===================================================================== */
+
+.cotizar {
+  margin: auto;
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 1px solid rgba(236, 238, 241, 0.12);
+  border-radius: 18px;
+  background: var(--grafito);
+  color: var(--papel);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.cotizar::backdrop {
+  background: rgba(8, 9, 11, 0.72);
+}
+
+.cotizar[open] { animation: cotizar-entra 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes cotizar-entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+.cotizar-panel { position: relative; padding: clamp(1.4rem, 4vw, 2.2rem); }
+
+.cotizar-cerrar {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acero);
+  color: var(--papel);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cotizar h2 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.4rem;
+  padding-right: 2.6rem;
+}
+
+.cotizar-intro,
+.campo-nota { color: #9aa0a8; font-size: 0.92rem; line-height: 1.45; }
+.cotizar-intro { margin-bottom: 1.4rem; }
+.campo-nota { margin: -0.6rem 0 1rem; font-size: 0.82rem; }
+
+.campo { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; min-width: 0; }
+.campo-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.9rem; }
+
+.campo label { font-size: 0.88rem; color: #c3c8cf; }
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--papel);
+  background: var(--base-300);
+  border: 1px solid rgba(236, 238, 241, 0.16);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo textarea { resize: vertical; min-height: 7rem; line-height: 1.45; }
+.campo select { appearance: auto; }
+
+.campo input:focus-visible,
+.campo select:focus-visible,
+.campo textarea:focus-visible {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(59, 123, 255, 0.3);
+}
+
+.campo [aria-invalid="true"] { border-color: #ff6b6b; }
+.campo-error { min-height: 0; font-size: 0.82rem; color: #ff8a8a; }
+.campo-error:empty { display: none; }
+
+.campo-check { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; }
+.campo-check input { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; accent-color: var(--azul); flex: none; }
+.campo-check label { flex: 1; line-height: 1.4; }
+.campo-check .campo-error { flex-basis: 100%; }
+
+.campo-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.cotizar-estado { font-size: 0.92rem; color: #c3c8cf; margin: 0.4rem 0 0.8rem; }
+.cotizar-estado:empty { display: none; }
+.cotizar-estado.es-error { color: #ff8a8a; }
+
+.cotizar-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+.cotizar-enviar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9rem 1.5rem;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.cotizar-enviar:hover { transform: translateY(-1px); }
+.cotizar-enviar[disabled] { opacity: 0.6; cursor: progress; }
+
+.cotizar-wa {
+  border: 0;
+  background: none;
+  color: #9fd3b0;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.cotizar-listo { padding: 1rem 0 0.4rem; }
+.cotizar-listo-texto { color: #c3c8cf; margin: 0.4rem 0 1.4rem; line-height: 1.5; }
+
+@media (max-width: 560px) {
+  .campo-fila { grid-template-columns: 1fr; }
+}
 
 .spotlight .line {
   position: relative;
@@ -1853,7 +1997,7 @@ window.WSA_CONTENT = {
           <div class="course-title">
             <h2 id="work-title" class="typed" data-preserve-layout data-glitch-cycles="10" data-glitch-interval="70" data-glitch-chance="1" data-glitch-symbols-start="■▇▆▅▄▃▁▉▊▌▍▎▏">Lo que he desarrollado</h2>
             <p class="typed work-sub" data-glitch-cycles="24" data-glitch-cycle-variance=".4" data-glitch-chance=".9" data-glitch-interval="40" data-typing-speed="14" data-glitch-symbols-start="-" data-glitch-symbols-end="0123456789" data-glitch-symbols-variance=".5">Sitios web, sistemas y herramientas que diseñé y programé de principio a fin.</p>
-            <a class="btn-header-enroll fade-up" href="#contacto">Cotizar mi proyecto</a>
+            <a class="btn-header-enroll fade-up" href="#contacto" data-abrir-cotizacion data-origen="proyectos">Cotizar mi proyecto</a>
           </div>
         </div>
       </div>
@@ -1915,7 +2059,8 @@ window.WSA_CONTENT = {
           <p>Cada proyecto se construye a mano, se prueba antes de publicarse y se entrega con su código y su documentación. Escríbenos y cuéntanos tu idea.</p>
         </div>
         <div class="spotlight-ctas">
-          <a class="spotlight-cta spotlight-cta--wa" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="spotlight-cta spotlight-cta--principal" href="#contacto" data-abrir-cotizacion data-origen="contacto">Pedir cotización</a>
+          <a class="spotlight-cta" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
           <a class="spotlight-cta" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Escribir por Instagram</a>
           <a class="spotlight-cta" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Escribir por Facebook</a>
         </div>
@@ -2011,6 +2156,118 @@ window.WSA_CONTENT = {
     <p class="copyright">© 2026 Web Systems Agency. Hecho a mano por Alejandro Reyes.</p>
   </footer>
 
+  <!-- ============ FORMULARIO DE COTIZACIÓN (se envía al backend: POST /api/contacto) ============ -->
+  <dialog class="cotizar" id="cotizar" aria-labelledby="cotizar-titulo">
+    <div class="cotizar-panel">
+      <button class="cotizar-cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+
+      <form class="cotizar-form" method="dialog" novalidate>
+        <h2 id="cotizar-titulo">Cuéntanos tu proyecto</h2>
+        <p class="cotizar-intro">Respondemos con una propuesta y un precio claro. Los campos con * son obligatorios.</p>
+
+        <div class="campo">
+          <label for="c-nombre">Nombre *</label>
+          <input id="c-nombre" name="nombre" autocomplete="name" required maxlength="80" aria-describedby="e-nombre">
+          <p class="campo-error" id="e-nombre"></p>
+        </div>
+
+        <div class="campo-fila">
+          <div class="campo">
+            <label for="c-email">Correo</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email">
+            <p class="campo-error" id="e-email"></p>
+          </div>
+          <div class="campo">
+            <label for="c-whatsapp">WhatsApp</label>
+            <input id="c-whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="+505 7628 7760" maxlength="22" aria-describedby="e-whatsapp">
+            <p class="campo-error" id="e-whatsapp"></p>
+          </div>
+        </div>
+        <p class="campo-nota">Déjanos al menos uno de los dos para poder responderte.</p>
+
+        <div class="campo">
+          <label for="c-empresa">Empresa o negocio</label>
+          <input id="c-empresa" name="empresa" autocomplete="organization" maxlength="100" aria-describedby="e-empresa">
+          <p class="campo-error" id="e-empresa"></p>
+        </div>
+
+        <div class="campo">
+          <label for="c-servicio">¿Qué necesitas? *</label>
+          <select id="c-servicio" name="servicio" required aria-describedby="e-servicio">
+            <option value="">Elige una opción</option>
+            <option value="sitio-web">Sitio web</option>
+            <option value="tienda-en-linea">Tienda en línea</option>
+            <option value="app-movil">App móvil</option>
+            <option value="software-a-medida">Software a medida</option>
+            <option value="rediseno">Rediseño de un sitio</option>
+            <option value="otro">Otro</option>
+          </select>
+          <p class="campo-error" id="e-servicio"></p>
+        </div>
+
+        <div class="campo-fila">
+          <div class="campo">
+            <label for="c-presupuesto">Presupuesto</label>
+            <select id="c-presupuesto" name="presupuesto" aria-describedby="e-presupuesto">
+              <option value="">Prefiero no decirlo</option>
+              <option value="menos-500">Menos de US$500</option>
+              <option value="500-1500">US$500 a US$1,500</option>
+              <option value="1500-5000">US$1,500 a US$5,000</option>
+              <option value="mas-5000">Más de US$5,000</option>
+              <option value="no-se">Todavía no lo sé</option>
+            </select>
+            <p class="campo-error" id="e-presupuesto"></p>
+          </div>
+          <div class="campo">
+            <label for="c-plazo">¿Para cuándo?</label>
+            <select id="c-plazo" name="plazo" aria-describedby="e-plazo">
+              <option value="">Sin fecha definida</option>
+              <option value="urgente">Lo antes posible</option>
+              <option value="1-mes">En un mes</option>
+              <option value="1-3-meses">De 1 a 3 meses</option>
+              <option value="sin-prisa">Sin prisa</option>
+            </select>
+            <p class="campo-error" id="e-plazo"></p>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="c-mensaje">Cuéntanos la idea *</label>
+          <textarea id="c-mensaje" name="mensaje" rows="5" required minlength="10" maxlength="2000" aria-describedby="e-mensaje"></textarea>
+          <p class="campo-error" id="e-mensaje"></p>
+        </div>
+
+        <!-- Trampa para bots: una persona no ve ni llena este campo -->
+        <div class="campo-trampa" aria-hidden="true">
+          <label for="c-sitio">No llenes este campo</label>
+          <input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off">
+        </div>
+        <input type="hidden" name="origen" value="sitio">
+
+        <div class="campo campo-check">
+          <input id="c-acepta" name="acepta" type="checkbox" required aria-describedby="e-acepta">
+          <label for="c-acepta">Acepto que Web Systems Agency use estos datos solo para responder mi solicitud.</label>
+          <p class="campo-error" id="e-acepta"></p>
+        </div>
+
+        <p class="cotizar-estado" role="status" aria-live="polite"></p>
+        <div class="cotizar-acciones">
+          <button class="cotizar-enviar" type="submit">Enviar solicitud</button>
+          <a class="cotizar-wa" href="https://wa.me/50576287760" target="_blank" rel="noopener">Prefiero WhatsApp</a>
+        </div>
+      </form>
+
+      <div class="cotizar-listo" hidden>
+        <h2>¡Solicitud enviada!</h2>
+        <p class="cotizar-listo-texto">Recibimos tu solicitud y te responderemos pronto.</p>
+        <div class="cotizar-acciones">
+          <a class="cotizar-enviar cotizar-listo-wa" href="https://wa.me/50576287760" target="_blank" rel="noopener">Seguir por WhatsApp</a>
+          <button class="cotizar-wa" type="button" data-cerrar>Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module">
 /* ===== js/nucleo.js ===== */
 /* Núcleo: scroll suave (Lenis) + GSAP compartidos por todas las secciones. */
@@ -2048,7 +2305,7 @@ if (!reduced) {
 // Enlaces internos (#proyectos, #contacto…) con el mismo scroll suave
 document.addEventListener("click", (event) => {
   const link = event.target.closest('a[href^="#"]');
-  if (!link) return;
+  if (!link || link.hasAttribute("data-abrir-cotizacion")) return;
   const id = link.getAttribute("href");
   const target = id.length > 1 && document.querySelector(id);
   if (!target) return;
@@ -3432,6 +3689,165 @@ const io = new IntersectionObserver(
   { threshold: 0.35 }
 );
 io.observe(footer);
+
+</script>
+  <script type="module">
+/* ===== js/contacto.js ===== */
+/*
+ * Formulario de cotización: se abre desde cualquier enlace con data-abrir-cotizacion
+ * y envía la solicitud al backend (POST /api/contacto).
+ * Si el sitio se abre como archivo (documento.html) o el servidor no responde,
+ * ofrece seguir por WhatsApp con el mensaje ya escrito.
+ */
+const { lenis } = window.WSA;
+
+const dialogo = document.querySelector("#cotizar");
+const form = dialogo.querySelector(".cotizar-form");
+const listo = dialogo.querySelector(".cotizar-listo");
+const estado = dialogo.querySelector(".cotizar-estado");
+const botonEnviar = dialogo.querySelector(".cotizar-enviar[type='submit']");
+const enlaceWaListo = dialogo.querySelector(".cotizar-listo-wa");
+const enlaceWaForm = form.querySelector(".cotizar-wa");
+
+const API = (document.querySelector('meta[name="wsa-api"]')?.content || "").replace(/\/$/, "");
+const sinServidor = location.protocol === "file:";
+const NUMERO_WA = "50576287760";
+let abiertoEn = 0;
+
+const etiquetaDe = (select) => select.options[select.selectedIndex]?.text || "";
+
+function mensajeWhatsapp() {
+  const d = new FormData(form);
+  const partes = [`Hola, soy ${d.get("nombre") || "…"}.`];
+  if (form.servicio.value) partes.push(`Quiero cotizar: ${etiquetaDe(form.servicio)}.`);
+  if (d.get("mensaje")) partes.push(String(d.get("mensaje")));
+  return `https://wa.me/${NUMERO_WA}?text=${encodeURIComponent(partes.join(" "))}`;
+}
+
+function abrir(origen) {
+  form.hidden = false;
+  listo.hidden = true;
+  form.origen.value = origen || "sitio";
+  limpiarErrores();
+  mostrarEstado("");
+  abiertoEn = Date.now();
+  dialogo.showModal();
+  lenis?.stop();
+  form.nombre.focus();
+}
+
+function cerrar() {
+  dialogo.close();
+}
+
+dialogo.addEventListener("close", () => lenis?.start());
+dialogo.addEventListener("click", (e) => {
+  if (e.target === dialogo || e.target.closest("[data-cerrar]")) cerrar();
+});
+
+document.addEventListener("click", (e) => {
+  const disparador = e.target.closest("[data-abrir-cotizacion]");
+  if (!disparador) return;
+  e.preventDefault();
+  e.stopPropagation();
+  abrir(disparador.dataset.origen);
+});
+
+// El enlace "Prefiero WhatsApp" lleva lo que la persona ya escribió
+enlaceWaForm.addEventListener("click", () => {
+  enlaceWaForm.href = mensajeWhatsapp();
+});
+
+function mostrarEstado(texto, esError = false) {
+  estado.textContent = texto;
+  estado.classList.toggle("es-error", esError);
+}
+
+function limpiarErrores() {
+  form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+  form.querySelectorAll(".campo-error").forEach((el) => (el.textContent = ""));
+}
+
+function marcarErrores(campos) {
+  let primero = null;
+  for (const [nombre, texto] of Object.entries(campos)) {
+    const control = form.elements[nombre];
+    const error = form.querySelector(`#e-${nombre}`);
+    if (!control || !error) continue;
+    control.setAttribute("aria-invalid", "true");
+    error.textContent = texto;
+    primero ??= control;
+  }
+  primero?.focus();
+}
+
+// Revisión básica en el navegador (el servidor valida todo de nuevo)
+function revisarLocal() {
+  const campos = {};
+  if (form.nombre.value.trim().length < 2) campos.nombre = "Escribe tu nombre.";
+  if (!form.email.value.trim() && !form.whatsapp.value.trim()) campos.email = "Falta un correo o un WhatsApp.";
+  if (form.email.value.trim() && !form.email.checkValidity()) campos.email = "Ese correo no parece válido.";
+  if (!form.servicio.value) campos.servicio = "Elige qué necesitas.";
+  if (form.mensaje.value.trim().length < 10) campos.mensaje = "Cuéntanos un poco más (al menos 10 caracteres).";
+  if (!form.acepta.checked) campos.acepta = "Necesitamos tu permiso para responderte.";
+  return campos;
+}
+
+function mostrarListo(texto, enlaceWa) {
+  form.hidden = true;
+  listo.hidden = false;
+  listo.querySelector(".cotizar-listo-texto").textContent = texto;
+  enlaceWaListo.href = enlaceWa || mensajeWhatsapp();
+  enlaceWaListo.focus();
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  limpiarErrores();
+  const locales = revisarLocal();
+  if (Object.keys(locales).length) {
+    marcarErrores(locales);
+    mostrarEstado("Revisa los campos marcados.", true);
+    return;
+  }
+
+  if (sinServidor) {
+    mostrarListo("Este archivo no está conectado al servidor. Envíanos la solicitud por WhatsApp con un clic:", mensajeWhatsapp());
+    return;
+  }
+
+  const datos = Object.fromEntries(new FormData(form));
+  datos.acepta = form.acepta.checked;
+  datos.abiertoEn = abiertoEn;
+
+  botonEnviar.disabled = true;
+  botonEnviar.textContent = "Enviando…";
+  mostrarEstado("");
+  try {
+    const respuesta = await fetch(`${API}/api/contacto`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(datos),
+    });
+    const cuerpo = await respuesta.json().catch(() => ({}));
+
+    if (respuesta.ok && cuerpo.ok) {
+      form.reset();
+      mostrarListo(cuerpo.mensaje, cuerpo.whatsapp);
+    } else if (respuesta.status === 400 && cuerpo.campos) {
+      marcarErrores(cuerpo.campos);
+      mostrarEstado(cuerpo.mensaje || "Revisa los campos marcados.", true);
+    } else {
+      mostrarEstado(cuerpo.mensaje || "No pudimos enviar tu solicitud. Prueba por WhatsApp.", true);
+    }
+  } catch {
+    mostrarEstado("No hay conexión con el servidor. Puedes enviarnos lo mismo por WhatsApp.", true);
+    enlaceWaForm.href = mensajeWhatsapp();
+  } finally {
+    botonEnviar.disabled = false;
+    botonEnviar.textContent = "Enviar solicitud";
+  }
+});
 
 </script>
 </body>

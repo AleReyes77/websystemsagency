@@ -29,6 +29,8 @@
   box-sizing: border-box;
 }
 
+[hidden] { display: none !important; }
+
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -1229,8 +1231,150 @@ a { color: inherit; }
 
 .spotlight-cta:hover { background: #fff; color: #000; }
 
-.spotlight-cta--wa { background: #fff; color: #000; }
-.spotlight-cta--wa:hover { background: transparent; color: #fff; }
+.spotlight-cta--principal { background: #fff; color: #000; }
+.spotlight-cta--principal:hover { background: transparent; color: #fff; }
+
+/* =====================================================================
+   Formulario de cotización (diálogo)
+   ===================================================================== */
+
+.cotizar {
+  margin: auto;
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  border: 1px solid rgba(236, 238, 241, 0.12);
+  border-radius: 18px;
+  background: var(--grafito);
+  color: var(--papel);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.cotizar::backdrop {
+  background: rgba(8, 9, 11, 0.72);
+}
+
+.cotizar[open] { animation: cotizar-entra 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes cotizar-entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+.cotizar-panel { position: relative; padding: clamp(1.4rem, 4vw, 2.2rem); }
+
+.cotizar-cerrar {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acero);
+  color: var(--papel);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cotizar h2 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.4rem;
+  padding-right: 2.6rem;
+}
+
+.cotizar-intro,
+.campo-nota { color: #9aa0a8; font-size: 0.92rem; line-height: 1.45; }
+.cotizar-intro { margin-bottom: 1.4rem; }
+.campo-nota { margin: -0.6rem 0 1rem; font-size: 0.82rem; }
+
+.campo { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; min-width: 0; }
+.campo-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.9rem; }
+
+.campo label { font-size: 0.88rem; color: #c3c8cf; }
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--papel);
+  background: var(--base-300);
+  border: 1px solid rgba(236, 238, 241, 0.16);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.campo textarea { resize: vertical; min-height: 7rem; line-height: 1.45; }
+.campo select { appearance: auto; }
+
+.campo input:focus-visible,
+.campo select:focus-visible,
+.campo textarea:focus-visible {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(59, 123, 255, 0.3);
+}
+
+.campo [aria-invalid="true"] { border-color: #ff6b6b; }
+.campo-error { min-height: 0; font-size: 0.82rem; color: #ff8a8a; }
+.campo-error:empty { display: none; }
+
+.campo-check { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; }
+.campo-check input { width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; accent-color: var(--azul); flex: none; }
+.campo-check label { flex: 1; line-height: 1.4; }
+.campo-check .campo-error { flex-basis: 100%; }
+
+.campo-trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.cotizar-estado { font-size: 0.92rem; color: #c3c8cf; margin: 0.4rem 0 0.8rem; }
+.cotizar-estado:empty { display: none; }
+.cotizar-estado.es-error { color: #ff8a8a; }
+
+.cotizar-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+.cotizar-enviar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9rem 1.5rem;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.cotizar-enviar:hover { transform: translateY(-1px); }
+.cotizar-enviar[disabled] { opacity: 0.6; cursor: progress; }
+
+.cotizar-wa {
+  border: 0;
+  background: none;
+  color: #9fd3b0;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.cotizar-listo { padding: 1rem 0 0.4rem; }
+.cotizar-listo-texto { color: #c3c8cf; margin: 0.4rem 0 1.4rem; line-height: 1.5; }
+
+@media (max-width: 560px) {
+  .campo-fila { grid-template-columns: 1fr; }
+}
 
 .spotlight .line {
   position: relative;

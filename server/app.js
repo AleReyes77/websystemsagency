@@ -1,0 +1,73 @@
+// Arma la aplicación Express. Recibe sus dependencias para poder probarla sin red ni disco.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import compression from "compression";
+import express from "express";
+import { crearCorreo } from "./lib/correo.js";
+import { crearRegistro } from "./lib/registro.js";
+import { limitesDeLaApi } from "./middleware/limites.js";
+import { cors, registrarPeticiones } from "./middleware/peticiones.js";
+import { permisos, seguridad } from "./middleware/seguridad.js";
+import { crearRepositorioSolicitudes } from "./repositorios/solicitudes.js";
+import { rutasAdmin } from "./routes/admin.js";
+import { rutasPublicas } from "./routes/publico.js";
+
+export function crearApp({ config, db, registro = crearRegistro(config.nivelRegistro), correo, reloj } = {}) {
+  const app = express();
+  const solicitudes = crearRepositorioSolicitudes(db, reloj);
+  correo ??= crearCorreo(config.smtp, registro);
+  const limites = limitesDeLaApi(config);
+  const deps = { config, db, solicitudes, correo, registro, limites };
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", config.trustProxy);
+  app.set("query parser", "simple");
+
+  app.use(registrarPeticiones(registro));
+  app.use(seguridad(config));
+  app.use(permisos);
+  app.use(compression());
+
+  // ---------- API ----------
+  app.use("/api", cors(config.origenesPermitidos));
+  app.use("/api", rutasPublicas(deps));
+  app.use("/api/admin", rutasAdmin(deps));
+  app.use("/api", (_req, res) => res.status(404).json({ ok: false, error: "ruta_no_encontrada" }));
+
+  // ---------- Sitio estático (solo la carpeta public/) ----------
+  const publica = config.carpetaPublica;
+  // documento.html es la versión de un solo archivo para abrir con doble clic; en el servidor se usa index.html
+  app.get("/documento.html", (_req, res) => res.redirect(301, "/"));
+  app.use(
+    express.static(publica, {
+      index: "index.html",
+      dotfiles: "ignore",
+      setHeaders(res, ruta) {
+        if (/[\\/]assets[\\/]/.test(ruta)) res.setHeader("Cache-Control", "public, max-age=2592000");
+        else res.setHeader("Cache-Control", "no-cache");
+      },
+    })
+  );
+  app.get("/admin", (_req, res) => res.redirect(301, "/admin/"));
+
+  app.use((req, res) => {
+    const pagina404 = join(publica, "404.html");
+    if (req.accepts("html") && existsSync(pagina404)) return res.status(404).sendFile(pagina404);
+    res.status(404).type("text").send("No encontrado");
+  });
+
+  // ---------- Errores ----------
+  // eslint-disable-next-line no-unused-vars
+  app.use((error, req, res, _next) => {
+    if (error.type === "entity.parse.failed") {
+      return res.status(400).json({ ok: false, error: "json_invalido", mensaje: "El cuerpo no es un JSON válido." });
+    }
+    if (error.type === "entity.too.large") {
+      return res.status(413).json({ ok: false, error: "demasiado_grande", mensaje: "El mensaje es demasiado largo." });
+    }
+    registro.error("error no controlado", { id: req.id, ruta: req.path, error });
+    res.status(500).json({ ok: false, error: "error_interno", mensaje: "Algo falló de nuestro lado.", id: req.id });
+  });
+
+  return app;
+}

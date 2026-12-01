@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solicitudes | Web Systems Agency</title>
+  <link rel="icon" href="../assets/img/marca/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="../">
+      <img src="../assets/img/marca/logo.svg" alt="" width="32" height="32">
+      <span>Web Systems Agency</span>
+    </a>
+    <span class="barra-titulo">Solicitudes de cotización</span>
+    <button class="boton boton-fantasma" type="button" id="salir" hidden>Salir</button>
+  </header>
+
+  <main>
+    <!-- Acceso -->
+    <section class="acceso" id="acceso" aria-labelledby="acceso-titulo">
+      <form class="tarjeta" id="form-acceso">
+        <h1 id="acceso-titulo">Entrar al panel</h1>
+        <p>Usa el valor de <code>ADMIN_TOKEN</code> que configuraste en el servidor.</p>
+        <label for="token">Token</label>
+        <input id="token" type="password" autocomplete="current-password" required>
+        <p class="error" id="acceso-error" role="alert"></p>
+        <button class="boton" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Panel -->
+    <section class="panel" id="panel" hidden>
+      <div class="metricas" id="metricas" aria-live="polite"></div>
+
+      <div class="herramientas">
+        <label class="sr" for="filtro-estado">Estado</label>
+        <select id="filtro-estado"><option value="">Todos los estados</option></select>
+        <label class="sr" for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Buscar por nombre, correo, empresa o mensaje">
+        <button class="boton boton-fantasma" type="button" id="exportar">Exportar CSV</button>
+      </div>
+
+      <div class="contenido">
+        <div class="lista">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Nombre</th><th>Servicio</th><th>Contacto</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+          <p class="vacio" id="vacio" hidden>Todavía no hay solicitudes con este filtro.</p>
+          <nav class="paginacion" aria-label="Páginas">
+            <button class="boton boton-fantasma" type="button" id="anterior">Anterior</button>
+            <span id="pagina-info"></span>
+            <button class="boton boton-fantasma" type="button" id="siguiente">Siguiente</button>
+          </nav>
+        </div>
+
+        <aside class="detalle" id="detalle" aria-live="polite" hidden></aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

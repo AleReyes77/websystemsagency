@@ -146,7 +146,7 @@
           <div class="course-title">
             <h2 id="work-title" class="typed" data-preserve-layout data-glitch-cycles="10" data-glitch-interval="70" data-glitch-chance="1" data-glitch-symbols-start="■▇▆▅▄▃▁▉▊▌▍▎▏">Lo que he desarrollado</h2>
             <p class="typed work-sub" data-glitch-cycles="24" data-glitch-cycle-variance=".4" data-glitch-chance=".9" data-glitch-interval="40" data-typing-speed="14" data-glitch-symbols-start="-" data-glitch-symbols-end="0123456789" data-glitch-symbols-variance=".5">Sitios web, sistemas y herramientas que diseñé y programé de principio a fin.</p>
-            <a class="btn-header-enroll fade-up" href="#contacto">Cotizar mi proyecto</a>
+            <a class="btn-header-enroll fade-up" href="#contacto" data-abrir-cotizacion data-origen="proyectos">Cotizar mi proyecto</a>
           </div>
         </div>
       </div>
@@ -208,7 +208,8 @@
           <p>Cada proyecto se construye a mano, se prueba antes de publicarse y se entrega con su código y su documentación. Escríbenos y cuéntanos tu idea.</p>
         </div>
         <div class="spotlight-ctas">
-          <a class="spotlight-cta spotlight-cta--wa" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="spotlight-cta spotlight-cta--principal" href="#contacto" data-abrir-cotizacion data-origen="contacto">Pedir cotización</a>
+          <a class="spotlight-cta" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
           <a class="spotlight-cta" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Escribir por Instagram</a>
           <a class="spotlight-cta" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Escribir por Facebook</a>
         </div>
@@ -304,11 +305,124 @@
     <p class="copyright">© 2026 Web Systems Agency. Hecho a mano por Alejandro Reyes.</p>
   </footer>
 
+  <!-- ============ FORMULARIO DE COTIZACIÓN (se envía al backend: POST /api/contacto) ============ -->
+  <dialog class="cotizar" id="cotizar" aria-labelledby="cotizar-titulo">
+    <div class="cotizar-panel">
+      <button class="cotizar-cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+
+      <form class="cotizar-form" method="dialog" novalidate>
+        <h2 id="cotizar-titulo">Cuéntanos tu proyecto</h2>
+        <p class="cotizar-intro">Respondemos con una propuesta y un precio claro. Los campos con * son obligatorios.</p>
+
+        <div class="campo">
+          <label for="c-nombre">Nombre *</label>
+          <input id="c-nombre" name="nombre" autocomplete="name" required maxlength="80" aria-describedby="e-nombre">
+          <p class="campo-error" id="e-nombre"></p>
+        </div>
+
+        <div class="campo-fila">
+          <div class="campo">
+            <label for="c-email">Correo</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email">
+            <p class="campo-error" id="e-email"></p>
+          </div>
+          <div class="campo">
+            <label for="c-whatsapp">WhatsApp</label>
+            <input id="c-whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="+505 7628 7760" maxlength="22" aria-describedby="e-whatsapp">
+            <p class="campo-error" id="e-whatsapp"></p>
+          </div>
+        </div>
+        <p class="campo-nota">Déjanos al menos uno de los dos para poder responderte.</p>
+
+        <div class="campo">
+          <label for="c-empresa">Empresa o negocio</label>
+          <input id="c-empresa" name="empresa" autocomplete="organization" maxlength="100" aria-describedby="e-empresa">
+          <p class="campo-error" id="e-empresa"></p>
+        </div>
+
+        <div class="campo">
+          <label for="c-servicio">¿Qué necesitas? *</label>
+          <select id="c-servicio" name="servicio" required aria-describedby="e-servicio">
+            <option value="">Elige una opción</option>
+            <option value="sitio-web">Sitio web</option>
+            <option value="tienda-en-linea">Tienda en línea</option>
+            <option value="app-movil">App móvil</option>
+            <option value="software-a-medida">Software a medida</option>
+            <option value="rediseno">Rediseño de un sitio</option>
+            <option value="otro">Otro</option>
+          </select>
+          <p class="campo-error" id="e-servicio"></p>
+        </div>
+
+        <div class="campo-fila">
+          <div class="campo">
+            <label for="c-presupuesto">Presupuesto</label>
+            <select id="c-presupuesto" name="presupuesto" aria-describedby="e-presupuesto">
+              <option value="">Prefiero no decirlo</option>
+              <option value="menos-500">Menos de US$500</option>
+              <option value="500-1500">US$500 a US$1,500</option>
+              <option value="1500-5000">US$1,500 a US$5,000</option>
+              <option value="mas-5000">Más de US$5,000</option>
+              <option value="no-se">Todavía no lo sé</option>
+            </select>
+            <p class="campo-error" id="e-presupuesto"></p>
+          </div>
+          <div class="campo">
+            <label for="c-plazo">¿Para cuándo?</label>
+            <select id="c-plazo" name="plazo" aria-describedby="e-plazo">
+              <option value="">Sin fecha definida</option>
+              <option value="urgente">Lo antes posible</option>
+              <option value="1-mes">En un mes</option>
+              <option value="1-3-meses">De 1 a 3 meses</option>
+              <option value="sin-prisa">Sin prisa</option>
+            </select>
+            <p class="campo-error" id="e-plazo"></p>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="c-mensaje">Cuéntanos la idea *</label>
+          <textarea id="c-mensaje" name="mensaje" rows="5" required minlength="10" maxlength="2000" aria-describedby="e-mensaje"></textarea>
+          <p class="campo-error" id="e-mensaje"></p>
+        </div>
+
+        <!-- Trampa para bots: una persona no ve ni llena este campo -->
+        <div class="campo-trampa" aria-hidden="true">
+          <label for="c-sitio">No llenes este campo</label>
+          <input id="c-sitio" name="sitio_web" tabindex="-1" autocomplete="off">
+        </div>
+        <input type="hidden" name="origen" value="sitio">
+
+        <div class="campo campo-check">
+          <input id="c-acepta" name="acepta" type="checkbox" required aria-describedby="e-acepta">
+          <label for="c-acepta">Acepto que Web Systems Agency use estos datos solo para responder mi solicitud.</label>
+          <p class="campo-error" id="e-acepta"></p>
+        </div>
+
+        <p class="cotizar-estado" role="status" aria-live="polite"></p>
+        <div class="cotizar-acciones">
+          <button class="cotizar-enviar" type="submit">Enviar solicitud</button>
+          <a class="cotizar-wa" href="https://wa.me/50576287760" target="_blank" rel="noopener">Prefiero WhatsApp</a>
+        </div>
+      </form>
+
+      <div class="cotizar-listo" hidden>
+        <h2>¡Solicitud enviada!</h2>
+        <p class="cotizar-listo-texto">Recibimos tu solicitud y te responderemos pronto.</p>
+        <div class="cotizar-acciones">
+          <a class="cotizar-enviar cotizar-listo-wa" href="https://wa.me/50576287760" target="_blank" rel="noopener">Seguir por WhatsApp</a>
+          <button class="cotizar-wa" type="button" data-cerrar>Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module" src="js/nucleo.js"></script>
   <script type="module" src="js/hero.js"></script>
   <script type="module" src="js/proyectos.js"></script>
   <script type="module" src="js/donde-sea.js"></script>
   <script type="module" src="js/spotlight.js"></script>
   <script type="module" src="js/footer.js"></script>
+  <script type="module" src="js/contacto.js"></script>
 </body>
 </html>

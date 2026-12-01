@@ -1,0 +1,62 @@
+// Aviso por correo cuando llega una solicitud nueva (opcional: solo si hay SMTP configurado).
+// Solo se escribe a la agencia, nunca al cliente: así el formulario no se puede usar para mandar spam.
+import nodemailer from "nodemailer";
+import { PLAZOS, PRESUPUESTOS, SERVICIOS, etiqueta } from "./catalogo.js";
+
+const escaparHtml = (s = "") =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Quita saltos de línea para que nada del usuario pueda inyectar cabeceras
+const unaLinea = (s = "") => String(s).replace(/[\r\n]+/g, " ").trim();
+
+export function resumenSolicitud(s) {
+  return [
+    ["Nombre", s.nombre],
+    ["Correo", s.email],
+    ["WhatsApp", s.whatsapp],
+    ["Empresa", s.empresa],
+    ["Servicio", etiqueta(SERVICIOS, s.servicio)],
+    ["Presupuesto", etiqueta(PRESUPUESTOS, s.presupuesto)],
+    ["Plazo", etiqueta(PLAZOS, s.plazo)],
+  ].filter(([, v]) => v);
+}
+
+export function crearCorreo(smtp, registro) {
+  if (!smtp) {
+    return { activo: false, notificarSolicitud: async () => false };
+  }
+
+  const transporte = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+
+  async function notificarSolicitud(s) {
+    const filas = resumenSolicitud(s);
+    const texto = [...filas.map(([k, v]) => `${k}: ${v}`), "", s.mensaje].join("\n");
+    const html = `
+      <h2 style="font-family:sans-serif">Nueva solicitud de cotización</h2>
+      <table style="font-family:sans-serif;border-collapse:collapse">
+        ${filas.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><strong>${escaparHtml(v)}</strong></td></tr>`).join("")}
+      </table>
+      <p style="font-family:sans-serif;white-space:pre-wrap">${escaparHtml(s.mensaje)}</p>
+      <p style="font-family:sans-serif;color:#888;font-size:12px">ID ${escaparHtml(s.id)}</p>`;
+
+    await transporte.sendMail({
+      from: smtp.remitente,
+      to: smtp.destino,
+      replyTo: s.email ? { name: unaLinea(s.nombre), address: s.email } : undefined,
+      subject: unaLinea(`Nueva solicitud: ${etiqueta(SERVICIOS, s.servicio)} de ${s.nombre}`).slice(0, 150),
+      text: texto,
+      html,
+    });
+    registro.info("correo enviado", { solicitud: s.id });
+    return true;
+  }
+
+  return { activo: true, notificarSolicitud };
+}

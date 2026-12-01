@@ -1,0 +1,65 @@
+// Base de datos SQLite (módulo node:sqlite incluido en Node 22.13+) con migraciones versionadas.
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+// Cada migración se aplica una sola vez, en orden. Nunca edites una ya publicada: agrega otra.
+const MIGRACIONES = [
+  `
+  CREATE TABLE solicitudes (
+    id             TEXT PRIMARY KEY,
+    creada_en      TEXT NOT NULL,
+    actualizada_en TEXT NOT NULL,
+    nombre         TEXT NOT NULL,
+    email          TEXT,
+    whatsapp       TEXT,
+    empresa        TEXT,
+    servicio       TEXT NOT NULL,
+    presupuesto    TEXT,
+    plazo          TEXT,
+    mensaje        TEXT NOT NULL,
+    origen         TEXT,
+    estado         TEXT NOT NULL DEFAULT 'nueva',
+    notas          TEXT NOT NULL DEFAULT '',
+    ip_hash        TEXT,
+    agente         TEXT
+  );
+  CREATE INDEX idx_solicitudes_estado ON solicitudes (estado, creada_en DESC);
+  CREATE INDEX idx_solicitudes_creada ON solicitudes (creada_en DESC);
+  CREATE INDEX idx_solicitudes_ip ON solicitudes (ip_hash, creada_en DESC);
+
+  CREATE TABLE historial (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    solicitud_id  TEXT NOT NULL REFERENCES solicitudes (id) ON DELETE CASCADE,
+    fecha         TEXT NOT NULL,
+    accion        TEXT NOT NULL,
+    detalle       TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX idx_historial_solicitud ON historial (solicitud_id, fecha);
+  `,
+];
+
+export function abrirBaseDeDatos(ruta) {
+  if (ruta !== ":memory:") mkdirSync(dirname(ruta), { recursive: true });
+  const db = new DatabaseSync(ruta);
+  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA busy_timeout = 5000;");
+  if (ruta !== ":memory:") db.exec("PRAGMA journal_mode = WAL;");
+  migrar(db);
+  return db;
+}
+
+function migrar(db) {
+  const { user_version: actual } = db.prepare("PRAGMA user_version").get();
+  for (let i = actual; i < MIGRACIONES.length; i++) {
+    db.exec("BEGIN");
+    try {
+      db.exec(MIGRACIONES[i]);
+      db.exec(`PRAGMA user_version = ${i + 1}`);
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw new Error(`Falló la migración ${i + 1}: ${error.message}`);
+    }
+  }
+}
