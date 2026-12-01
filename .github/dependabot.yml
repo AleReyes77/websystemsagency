@@ -1,0 +1,23 @@
+# Dependabot revisa las dependencias y abre un pull request cuando hay actualizaciones
+# o parches de seguridad. La integración continua prueba cada uno antes de aceptarlo.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly

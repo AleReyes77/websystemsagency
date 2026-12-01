@@ -26,6 +26,12 @@
         <p>Usa el valor de <code>ADMIN_TOKEN</code> que configuraste en el servidor.</p>
         <label for="token">Token</label>
         <input id="token" type="password" autocomplete="current-password" required>
+        <!-- Verificación en dos pasos: se muestra si el servidor tiene ADMIN_TOTP_SECRET -->
+        <div class="campo-codigo" id="campo-codigo" hidden>
+          <label for="codigo">Código de verificación</label>
+          <input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
+          <small>Los 6 dígitos que muestra tu app de autenticación.</small>
+        </div>
         <p class="error" id="acceso-error" role="alert"></p>
         <button class="boton" type="submit">Entrar</button>
       </form>
@@ -41,6 +47,7 @@
         <label class="sr" for="buscar">Buscar</label>
         <input id="buscar" type="search" placeholder="Buscar por nombre, correo, empresa o mensaje">
         <button class="boton boton-fantasma" type="button" id="exportar">Exportar CSV</button>
+        <button class="boton boton-fantasma" type="button" id="respaldo" title="Copia completa de la base de datos para guardarla fuera del servidor">Descargar respaldo</button>
       </div>
 
       <div class="contenido">
@@ -61,6 +68,16 @@
 
         <aside class="detalle" id="detalle" aria-live="polite" hidden></aside>
       </div>
+
+      <!-- Errores que ocurrieron en el navegador de los visitantes o en el servidor -->
+      <section class="errores" aria-labelledby="errores-titulo">
+        <div class="errores-cabecera">
+          <h2 id="errores-titulo">Errores del sitio</h2>
+          <button class="boton boton-fantasma" type="button" id="errores-revisados" hidden>Marcar como revisados</button>
+        </div>
+        <p class="vacio" id="errores-vacio">Sin errores registrados. Si algo falla en el sitio, aparecerá aquí.</p>
+        <ul class="errores-lista" id="errores-lista"></ul>
+      </section>
     </section>
   </main>
 

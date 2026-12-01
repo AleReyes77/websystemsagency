@@ -1,7 +1,10 @@
 // Configuración desde variables de entorno, validada al arrancar.
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { base32Decodificar } from "./lib/totp.js";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,12 +32,34 @@ function trustProxy(valor) {
   return valor;
 }
 
+// En producción se sirve dist/ (código minificado, sin comentarios ni mapas) si ya se construyó con npm run build
+function carpetaPublica(env, produccion) {
+  if (env.CARPETA_PUBLICA) return resolve(raiz, env.CARPETA_PUBLICA);
+  const dist = join(raiz, "dist");
+  return produccion && existsSync(join(dist, "index.html")) ? dist : join(raiz, "public");
+}
+
 export function cargarConfig(env = process.env) {
   const produccion = env.NODE_ENV === "production";
   const errores = [];
 
   const adminToken = env.ADMIN_TOKEN || "";
   if (adminToken && adminToken.length < 24) errores.push("ADMIN_TOKEN debe tener al menos 24 caracteres");
+  if (adminToken && new Set(adminToken).size < 10) errores.push("ADMIN_TOKEN es demasiado predecible: genera uno con npm run token");
+
+  // Verificación en dos pasos del panel (clave base32 de la app de autenticación). Obligatoria en producción.
+  let totpSecreto = null;
+  if (env.ADMIN_TOTP_SECRET) {
+    try {
+      totpSecreto = base32Decodificar(env.ADMIN_TOTP_SECRET);
+      if (totpSecreto.length < 16) errores.push("ADMIN_TOTP_SECRET es muy corto: genera uno con npm run 2fa");
+    } catch {
+      errores.push("ADMIN_TOTP_SECRET no es una clave base32 válida: genera una con npm run 2fa");
+    }
+  }
+
+  const rutaBaseDeDatos = env.DB_PATH || join(raiz, "data", "websystemsagency.db");
+  const enMemoria = rutaBaseDeDatos === ":memory:";
 
   const nivel = env.LOG_LEVEL || (produccion ? "info" : "debug");
   if (!NIVELES.includes(nivel)) errores.push(`LOG_LEVEL debe ser uno de: ${NIVELES.join(", ")}`);
@@ -59,9 +84,17 @@ export function cargarConfig(env = process.env) {
     entorno: env.NODE_ENV || "development",
     host: env.HOST || "0.0.0.0",
     puerto: entero(env.PORT, 3000, "PORT"),
-    rutaBaseDeDatos: env.DB_PATH || join(raiz, "data", "websystemsagency.db"),
-    carpetaPublica: join(raiz, "public"),
+    rutaBaseDeDatos,
+    carpetaPublica: carpetaPublica(env, produccion),
     adminToken,
+    totpSecreto,
+    exige2fa: produccion,
+    // Respaldo diario de la base de datos (se conservan los últimos N)
+    respaldos: {
+      activos: !enMemoria && env.RESPALDOS !== "false",
+      carpeta: env.RESPALDOS_DIR || (enMemoria ? join(tmpdir(), "wsa-respaldos") : join(dirname(rutaBaseDeDatos), "respaldos")),
+      conservar: entero(env.RESPALDOS_CONSERVAR, 14, "RESPALDOS_CONSERVAR") || 1,
+    },
     // Sal para guardar las IP como hash (privacidad). Si no se define, cambia en cada arranque.
     salIp: env.IP_SALT || randomBytes(16).toString("hex"),
     salIpGenerada: !env.IP_SALT,

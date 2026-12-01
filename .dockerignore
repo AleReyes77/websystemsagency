@@ -1,10 +1,14 @@
 node_modules
 data
+dist
 .env
+.env.*
+!.env.example
 .git
 .github
 .vscode
 tests
-scripts
 public/documento.html
 *.md
+*.db
+*.log

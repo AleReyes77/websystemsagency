@@ -58,6 +58,23 @@ export const esquemaFiltros = z.object({
 
 export const esquemaId = z.uuid("Identificador no válido.");
 
+// Entrada al panel: token y, si está activa la verificación en dos pasos, el código de 6 dígitos
+export const esquemaSesion = z.object({
+  token: z.string().max(200),
+  codigo: opcional(z.string().trim().max(10)),
+});
+
+// Error que reporta el navegador de un visitante (sin datos personales: solo qué falló y dónde)
+const sinConsulta = (v) => (typeof v === "string" ? v.split(/[?#]/)[0] : v);
+export const esquemaErrorCliente = z.object({
+  mensaje: z.string().trim().min(1).max(500),
+  fuente: z.preprocess(sinConsulta, z.string().max(300).optional()),
+  linea: z.coerce.number().int().nonnegative().max(1e7).optional(),
+  columna: z.coerce.number().int().nonnegative().max(1e7).optional(),
+  pila: z.string().max(2000).optional(),
+  pagina: z.preprocess(sinConsulta, z.string().max(200).optional()),
+});
+
 // { campo: "mensaje de error" } con el primer error de cada campo
 export function erroresPorCampo(error) {
   const campos = {};

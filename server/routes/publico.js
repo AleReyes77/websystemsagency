@@ -2,7 +2,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import express from "express";
 import { PLAZOS, PRESUPUESTOS, SERVICIOS, etiqueta } from "../lib/catalogo.js";
-import { erroresPorCampo, esquemaSolicitud } from "../lib/esquemas.js";
+import { erroresPorCampo, esquemaErrorCliente, esquemaSolicitud } from "../lib/esquemas.js";
 
 const VENTANA_DUPLICADOS_MS = 10 * 60_000;
 const MENSAJE_OK = "¡Listo! Recibimos tu solicitud y te responderemos pronto.";
@@ -10,7 +10,7 @@ const MENSAJE_OK = "¡Listo! Recibimos tu solicitud y te responderemos pronto.";
 // Mensajes con muchos enlaces casi siempre son spam: se guardan marcados para revisarlos
 const pareceSpam = (texto) => (texto.match(/https?:\/\/|www\./gi) || []).length > 3;
 
-export function rutasPublicas({ config, db, solicitudes, correo, registro, limites }) {
+export function rutasPublicas({ config, db, solicitudes, errores, correo, registro, limites }) {
   const router = express.Router();
   const hashIp = (ip) => (ip ? createHash("sha256").update(config.salIp + ip).digest("hex").slice(0, 32) : null);
 
@@ -84,6 +84,27 @@ export function rutasPublicas({ config, db, solicitudes, correo, registro, limit
     }
 
     res.status(201).json({ ok: true, id: solicitud.id, mensaje: MENSAJE_OK, whatsapp: enlaceWhatsapp(solicitud) });
+  });
+
+  // Errores de JavaScript en el navegador de los visitantes (los envía js/vigia.js).
+  // Siempre responde 204: quien reporta no necesita saber nada más.
+  router.post("/errores", limites.errores, express.json({ limit: "4kb", type: ["application/json", "text/plain"] }), (req, res) => {
+    const datos = esquemaErrorCliente.safeParse(req.body ?? {});
+    if (datos.success) {
+      const d = datos.data;
+      const { nuevo } = errores.registrar({
+        origen: "navegador",
+        mensaje: d.mensaje,
+        detalle: [d.fuente ? `${d.fuente}:${d.linea ?? 0}:${d.columna ?? 0}` : "", d.pila || ""].filter(Boolean).join("\n"),
+        pagina: d.pagina || "",
+        navegador: req.get("user-agent") || "",
+      });
+      if (nuevo) {
+        registro.aviso("error nuevo en el navegador", { id: req.id, mensaje: d.mensaje.slice(0, 120) });
+        correo.notificarError?.({ origen: "navegador", mensaje: d.mensaje, pagina: d.pagina }).catch(() => {});
+      }
+    }
+    res.status(204).end();
   });
 
   return router;

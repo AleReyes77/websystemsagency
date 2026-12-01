@@ -21,6 +21,14 @@ export function limitesDeLaApi(config) {
       legacyHeaders: false,
       handler: respuesta("Demasiadas peticiones. Espera un momento."),
     }),
+    // Reportes de errores del navegador: suficientes para enterarse, no para llenar la base de datos
+    errores: rateLimit({
+      windowMs: 15 * 60_000,
+      limit: 20,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      handler: (_req, res) => res.status(204).end(),
+    }),
     // Intentos fallidos de entrar al panel: solo cuentan los que no se autorizan
     accesoAdmin: rateLimit({
       windowMs: 15 * 60_000,
