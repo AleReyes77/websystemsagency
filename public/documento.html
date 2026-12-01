@@ -1,0 +1,3438 @@
+<!DOCTYPE html>
+<!--
+  documento.html: Web Systems Agency en un solo archivo.
+  Se genera desde public/index.html, public/css/ y public/js/ con: npm run documento
+  Ábrelo con doble clic o con Live Server. Las imágenes se leen de la carpeta assets/.
+-->
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Systems Agency | Sitios web, software y apps móviles</title>
+  <meta name="description" content="Web Systems Agency diseña y programa sitios web, software a medida y apps móviles. Agencia y portafolio de Alejandro Reyes.">
+  <meta name="theme-color" content="#0f1114">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Web Systems Agency">
+  <meta property="og:description" content="Sitios web, software a medida y apps móviles.">
+  <meta property="og:image" content="assets/img/proyectos/jeniffer-photography-escritorio.webp">
+  <link rel="icon" href="assets/img/marca/logo.svg" type="image/svg+xml">
+  <!-- Dirección de la API del backend (vacío = el mismo dominio del sitio) -->
+  <meta name="wsa-api" content="">
+
+  <!-- Conexiones tempranas a los CDN para que el sitio cargue más rápido -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0">
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0/ScrollTrigger">
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0/SplitText">
+  <link rel="modulepreload" href="https://esm.sh/lenis@1.3.4">
+  <link rel="preload" as="image" href="assets/img/intro/avion-ventana.webp" fetchpriority="high">
+
+  <!-- Fuentes -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/pp-neue-montreal">
+
+  <style>
+/* =====================================================================
+   Web Systems Agency — estilos
+   Paleta tomada del logo: grafito, aluminio y el azul de la barra "/".
+   ===================================================================== */
+
+:root {
+  /* Variables del hero original (slit reveal) recoloreadas con la marca */
+  --base-100: #d6d9dd;          /* aluminio: paneles claros */
+  --base-200: #3b7bff;          /* azul de la barra del logo */
+  --base-300: #0f1114;          /* grafito profundo */
+
+  --grafito: #15171a;
+  --acero: #23262b;
+  --papel: #eceef1;
+  --gris: #8b9098;
+  --azul: #3b7bff;
+  --azul-claro: #8ab4ff;
+  --brand: hsl(213, 100%, 66%); /* azul del anillo del footer */
+  --bg-primary: hsl(0, 0%, 100%);
+
+  --sans: "PP Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  background: var(--base-300);
+  color: var(--papel);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--azul-claro);
+  outline-offset: 3px;
+}
+
+.sr-only,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--papel);
+  color: var(--base-300);
+  border-radius: 6px;
+  transform: translateY(-200%);
+  transition: transform 0.2s;
+}
+.skip-link:focus { transform: none; }
+
+/* =====================================================================
+   Barra superior y franja inferior (del código del slit reveal)
+   ===================================================================== */
+
+.site-logo {
+  position: fixed;
+  top: 0.7rem;
+  left: 1.5rem;
+  z-index: 11;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.site-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.2rem 2rem 1.2rem calc(1.5rem + 44px + 0.9rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  font-family: var(--sans);
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.site-wordmark {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.site-nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.site-nav a {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: #fff;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.site-nav a:hover { text-decoration: underline; text-underline-offset: 0.4em; }
+
+.site-strip {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  z-index: 10;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transition: opacity 0.4s;
+}
+
+.site-strip.is-hidden { opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+
+.site-strip p {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+/* =====================================================================
+   HERO — slit reveal
+   ===================================================================== */
+
+.hero,
+.about {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hero .hero-brand,
+.hero h3,
+.about h3,
+.intro-title {
+  text-transform: uppercase;
+  font-family: var(--sans);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.hero .hero-brand { font-size: clamp(2rem, 8vw, 14rem); }
+.hero h3,
+.about h3 { font-size: clamp(2rem, 5vw, 8rem); }
+
+.hero p {
+  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.about {
+  background-color: var(--base-300);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about h3 {
+  text-align: center;
+  color: var(--base-100);
+  width: 60%;
+  line-height: 0.9;
+  font-size: clamp(1.8rem, 3.6vw, 5.5rem);
+}
+
+.hero-fg-content,
+.hero-bg-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.hero-fg-content {
+  background-color: var(--base-300);
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  will-change: clip-path, transform;
+  z-index: 2;
+}
+
+.hero-fg-img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-fg-img img { will-change: transform; }
+
+.hero-fg-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 17, 20, 0.75) 0%, rgba(15, 17, 20, 0) 45%);
+}
+
+.hero-fg-header {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95%;
+  padding: 2rem;
+  color: var(--base-100);
+  text-align: center;
+  z-index: 1;
+}
+
+.hero-fg-overlay-dark,
+.hero-fg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  will-change: opacity;
+  z-index: 2;
+}
+
+.hero-fg-overlay-dark { background-color: var(--base-300); }
+.hero-fg-overlay { background-color: var(--base-200); }
+
+.hero-bg-content {
+  display: flex;
+  background-color: var(--base-100);
+  z-index: 0;
+}
+
+.hero-bg-content-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 2rem;
+}
+
+.hero-bg-content-col:nth-child(2) { justify-content: flex-end; }
+
+.hero-bg-content-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 50%;
+  will-change: transform;
+}
+
+.hero-bg-content-copy h3 { color: var(--base-200); }
+.hero-bg-content-copy p { color: var(--base-300); max-width: 34ch; }
+
+.hero-outro-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  z-index: 1;
+}
+
+.hero-outro-img {
+  flex: 1;
+  height: 100%;
+  will-change: clip-path;
+  position: relative;
+}
+
+.hero-outro-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 17, 20, 0.45);
+}
+
+.hero-outro-img:nth-child(1) { clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%); }
+.hero-outro-img:nth-child(2) { clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%); }
+
+.hero-outro-header {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--base-100);
+  text-align: center;
+  width: 60%;
+  z-index: 1;
+}
+
+.hero-outro-header .line {
+  position: relative;
+  will-change: transform;
+}
+
+/* ---------- Intro: zoom por la ventana del avión (código 1) ---------- */
+
+.image-container.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  perspective: 500px;
+  overflow: hidden;
+  background: var(--base-300);
+}
+
+.intro-frame {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Imagen de 48 px ya desenfocada: al estirarla se ve borrosa sin usar filter: blur (que era lo que
+   ponía lento el scroll al volver a la intro) */
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  background: url("assets/img/intro/avion-ventana-fondo.webp") center / cover no-repeat;
+}
+
+.intro-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 11, 13, 0.5);
+}
+
+/* Título de la intro: se queda sobre la foto y desaparece junto con ella */
+.intro-title {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(5.5rem, 12vh, 8rem);
+  z-index: 2;
+  max-width: 11ch;
+  font-size: clamp(2.6rem, 7.2vw, 8.5rem);
+  line-height: 0.86;
+  color: var(--papel);
+  will-change: transform, opacity;
+}
+
+/* Degradado suave para que el título se lea sobre la foto (sin text-shadow, que la máscara recortaba) */
+.image-container.intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(20deg, rgba(10, 11, 13, 0.72) 0%, rgba(10, 11, 13, 0.35) 38%, rgba(10, 11, 13, 0) 62%);
+}
+
+.intro-title .line { will-change: transform; }
+
+.intro-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: 100%;
+  object-fit: fill;
+}
+
+.intro.is-contained .intro-img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+
+.intro-cue {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: 4.2rem;
+  z-index: 2;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--papel);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.intro-cue::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 2.2rem;
+  margin: 0.8rem auto 0;
+  background: linear-gradient(var(--papel), transparent);
+  animation: cue 1.8s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes cue {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+@media (max-width: 1000px) {
+  .hero-bg-content-copy { width: 100%; }
+  .hero-bg-content-col:nth-child(1) .hero-bg-content-copy { margin-top: -50svh; }
+  .hero-bg-content-col:nth-child(2) .hero-bg-content-copy { margin-top: 50svh; }
+  .about h3,
+  .hero-outro-header {
+    width: 100%;
+    padding: 2rem;
+  }
+  .site-bar,
+  .site-strip { padding: 1rem; }
+  .site-bar { padding-left: calc(1rem + 40px + 0.75rem); }
+  .site-logo { left: 1rem; width: 40px; height: 40px; top: 0.6rem; }
+  .site-nav { gap: 1rem; }
+}
+
+@media (max-width: 640px) {
+  .intro-title { bottom: 10rem; max-width: 12ch; }
+  .intro-cue { right: 50%; transform: translateX(50%); }
+  .site-wordmark { display: none; }
+  .site-nav a { letter-spacing: 0.15em; font-size: 0.7rem; }
+  .site-strip p:last-child { display: none; }
+}
+
+/* =====================================================================
+   PROYECTOS — fondo de fichas + figuras 3D + páginas isométricas
+   ===================================================================== */
+
+.work {
+  position: relative;
+  background: var(--grafito);
+  overflow: clip;      /* recorta los lienzos fijos sin romper el sticky */
+  isolation: isolate;  /* las capas 3D no se salen encima de la sección siguiente */
+}
+
+.work-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.work-sticky--bg { z-index: 0; }
+.work-sticky--fx { z-index: 3; }
+
+.work-sticky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.work-sticky canvas.is-ready { opacity: 1; }
+
+.work-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(15, 17, 20, 0.78), rgba(15, 17, 20, 0.2) 70%),
+    linear-gradient(to bottom, var(--grafito) 0%, rgba(21, 23, 26, 0) 18%, rgba(21, 23, 26, 0) 82%, var(--grafito) 100%);
+  will-change: opacity;
+}
+
+/* ---------- Escenario (código 3: páginas isométricas) ---------- */
+
+.hero-container {
+  font-size: 16px;
+  height: 100svh;
+  width: 100%;
+  min-height: 32em;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.animation-container {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+.animation-pages-container {
+  height: 40em;
+  margin: 0 auto;
+  max-width: 420em;
+  pointer-events: none;
+  position: absolute;
+  top: 10%;
+  left: 8%;
+  transform-style: preserve-3d;
+  transform: rotateY(31deg) rotateX(50deg) rotateZ(-5deg) scale(1) translate(0, 5em);
+  width: 220%;
+}
+
+.animation-parts-page {
+  animation: add-page 0.4s 1.5s cubic-bezier(0.21, 0.91, 0.39, 0.99) forwards;
+  background-image: linear-gradient(-180deg, rgba(236, 238, 241, 0.22) 7%, rgba(236, 238, 241, 0.04) 100%);
+  border: 1px solid rgba(138, 180, 255, 0.25);
+  border-radius: 0.6em;
+  height: 42em;
+  margin: 0 2em;
+  opacity: 0;
+  padding: 1em 0;
+  position: absolute;
+  transform-style: preserve-3d;
+  transition: all 2.5s cubic-bezier(0.43, 0, 0.31, 1);
+  width: 24em;
+}
+
+.animation-parts-page:nth-child(1) { left: -28em; }
+.animation-parts-page:nth-child(2) { left: 0; }
+.animation-parts-page:nth-child(3) { left: 28em; }
+.animation-parts-page:nth-child(4) { left: 56em; }
+.animation-parts-page:nth-child(5) { left: 84em; }
+.animation-parts-page:nth-child(6) { left: 112em; }
+
+.animation-parts-page.initial-load {
+  animation: add-page-initial 1s 0.5s cubic-bezier(0.77, 0, 0.35, 1) forwards;
+}
+.animation-parts-page.initial-load .box1 { animation-delay: 0.4s; }
+.animation-parts-page.initial-load .box2 { animation-delay: 0.6s; }
+.animation-parts-page.initial-load .box3 { animation-delay: 0.8s; }
+.animation-parts-page.initial-load .box4 { animation-delay: 1s; }
+.animation-parts-page.initial-load .page-shot { animation-delay: 1.5s; }
+
+.animation-parts-page.removing {
+  animation: remove-page 0.6s ease-out forwards;
+  opacity: 0.8;
+}
+
+.animation-parts-page .box {
+  animation: add-box 0.5s cubic-bezier(1, -0.74, 0, 1.48) forwards;
+  opacity: 0;
+  background: rgba(138, 180, 255, 0.28);
+  border-radius: 0.25em;
+}
+
+.animation-parts-page .box1 { animation-delay: 2s; width: 90%; height: 20%; margin: 2.5% auto; }
+.animation-parts-page .box2 { animation-delay: 2.5s; width: 40%; height: 10%; margin: 2.5% auto; }
+.animation-parts-page .box3 { animation-delay: 3s; width: 90%; height: 40%; margin: 2.5% auto; }
+.animation-parts-page .box4 { animation-delay: 3.5s; width: 90%; height: 20%; margin: 2.5% auto; }
+
+/* La captura del proyecto aparece sobre el "wireframe" de cajas */
+.page-shot {
+  position: absolute;
+  inset: 0.5em;
+  margin: 0;
+  border-radius: 0.4em;
+  overflow: hidden;
+  clip-path: inset(0 0 100% 0);
+  animation: shot-in 0.9s 3.9s cubic-bezier(0.77, 0, 0.35, 1) forwards;
+  box-shadow: 0 1.2em 2.4em rgba(0, 0, 0, 0.45);
+}
+
+.page-shot img { object-position: top center; }
+
+.page-shot figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.2em 1em 0.9em;
+  background: linear-gradient(to top, rgba(15, 17, 20, 0.92), rgba(15, 17, 20, 0));
+  text-align: left;
+  color: var(--papel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.page-shot figcaption strong { font-size: 1.35em; font-weight: 500; letter-spacing: -0.01em; }
+.page-shot figcaption span { font-family: var(--mono); font-size: 0.75em; color: var(--azul-claro); }
+
+@keyframes add-page {
+  0% { transform: translateY(10em) translateZ(10em) rotateZ(20deg); opacity: 0; }
+  30% { opacity: 0.95; }
+  100% { transform: none; opacity: 0.95; }
+}
+
+@keyframes add-page-initial {
+  0% { transform: translateZ(-10em); opacity: 0; }
+  30% { opacity: 0.95; }
+  100% { transform: none; opacity: 0.95; }
+}
+
+@keyframes remove-page {
+  0% { transform: none; opacity: 0.8; }
+  100% { transform: translateZ(-10em) rotateZ(-45deg) scale(0.3); opacity: 0; }
+}
+
+@keyframes add-box {
+  0% { opacity: 0; transform: translateY(-0.25em) scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes shot-in {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to { opacity: 1; transform: none; }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fade-up 1s 0.2s cubic-bezier(0.77, 0, 0.35, 1) forwards;
+  animation-play-state: paused;
+}
+
+.is-inview .fade-up { animation-play-state: running; }
+
+/* Título, texto y botón arriba, donde empieza la sección */
+.course-title-container {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding: clamp(5.5rem, 12vh, 8.5rem) 2rem 2rem;
+  pointer-events: none;
+}
+
+.course-title {
+  width: min(100%, 60rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.course-title h2 {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(2.8rem, 8vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--papel);
+  text-shadow: 0 0.06em 0.5em rgba(0, 0, 0, 0.5);
+}
+
+.work-sub {
+  font-family: var(--mono);
+  font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+  line-height: 1.5;
+  color: #c3c8cf;
+  max-width: 46ch;
+}
+
+.btn-header-enroll {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0.95rem 1.6rem;
+  border-radius: 999px;
+  background: var(--azul);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15) inset, 0 10px 30px rgba(59, 123, 255, 0.35);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.btn-header-enroll:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 14px 40px rgba(59, 123, 255, 0.5);
+}
+
+/* ---------- Efecto de tipeo (código 4) ---------- */
+
+.type-char {
+  opacity: 0;
+  transition: opacity 0.18s ease-in;
+}
+.type-char.visible { opacity: 1; }
+
+.typing-caret {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  vertical-align: bottom;
+  border-right: 0.08em solid currentColor;
+  margin-right: -0.08em;
+  animation: blink-caret 0.75s step-end infinite;
+}
+
+@keyframes blink-caret {
+  from, to { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typed[data-typing-pending] { visibility: hidden; }
+
+/* ---------- Lista de proyectos ---------- */
+
+.work-list {
+  position: relative;
+  z-index: 1;
+  padding: 12vh 2rem 6vh;
+}
+
+.work-items {
+  list-style: none;
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+
+.work-item {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  /* Fondo sólido en vez de backdrop-filter: el desenfoque sobre el 3D en movimiento era muy costoso */
+  background: rgba(21, 23, 26, 0.94);
+  border: 1px solid rgba(236, 238, 241, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.work-item-shot {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(236, 238, 241, 0.08);
+}
+
+.work-item-shot img {
+  object-position: top center;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-item:hover .work-item-shot img { transform: scale(1.04); }
+
+.work-item-body {
+  padding: 1.1rem 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.work-item h3 {
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.work-item-type {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--azul-claro);
+}
+
+.work-item-desc {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #b9bec6;
+}
+
+.work-item-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.work-item-stack li {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 180, 255, 0.35);
+  color: #d6e3ff;
+}
+
+.work-item-link {
+  font-size: 0.9rem;
+  color: var(--azul-claro);
+  text-underline-offset: 0.25em;
+}
+
+/* "Dos caras de cada proyecto": pegado al lado izquierdo */
+.work-manifest {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem) 12vh;
+  margin: 0;
+}
+
+.work-manifest h3 {
+  font-size: clamp(2rem, 4.5vw, 4.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  max-width: 14ch;
+}
+
+.work-manifest p {
+  max-width: 38ch;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #c3c8cf;
+}
+
+@media (max-width: 760px) {
+  .hero-container { font-size: 10px; }
+  .animation-pages-container { top: 18%; left: -10%; }
+}
+
+/* =====================================================================
+   PROGRAMO DONDE SEA — cards flotantes (hyper scroll 3D)
+   ===================================================================== */
+
+.anywhere {
+  position: relative;
+  height: 460vh;
+  background: var(--base-300);
+}
+
+.anywhere-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.viewport-3d {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.world-3d {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.item-3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.card-3d {
+  width: min(400px, 76vw);
+  height: auto;
+  background: var(--acero);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.4s, box-shadow 0.4s;
+  overflow: hidden;
+  position: relative;
+  color: var(--papel);
+}
+
+.card-3d::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 123, 255, 0.22), transparent);
+  transition: left 0.5s;
+  pointer-events: none;
+}
+
+.card-3d:hover::before { left: 100%; }
+
+.card-3d:hover {
+  border-color: var(--azul);
+  box-shadow: 0 0 10px rgba(59, 123, 255, 0.5), 0 0 30px rgba(59, 123, 255, 0.35);
+}
+
+/* Las capturas de los sitios son horizontales: se muestran completas */
+.card-image {
+  width: 100%;
+  aspect-ratio: 960 / 470;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 1.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--base-300);
+}
+
+.card-image img { transition: transform 0.5s; object-position: top center; }
+.card-3d:hover .card-image img { transform: scale(1.06); }
+
+.card-image--pendiente {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.6rem;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(59, 123, 255, 0.35), transparent 60%),
+    repeating-linear-gradient(135deg, #1b1e22 0 12px, #20242a 12px 24px);
+  color: var(--gris);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.card-image--pendiente span:first-child { font-size: 3.4rem; line-height: 1; }
+
+.card-tag {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--azul-claro);
+  border: 1px solid rgba(138, 180, 255, 0.5);
+  padding: 0.3rem 0.8rem;
+  border-radius: 100px;
+  align-self: flex-start;
+  margin-bottom: 0.9rem;
+}
+
+.card-title {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 0.5rem;
+}
+
+.card-desc {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #b9bec6;
+  margin-bottom: 1.2rem;
+}
+
+.card-tech {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.tech-badge {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(59, 123, 255, 0.12);
+  border: 1px solid rgba(59, 123, 255, 0.4);
+  border-radius: 100px;
+  color: #cfe0ff;
+}
+
+.text-3d {
+  font-family: var(--sans);
+  font-size: 12vw;
+  font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(59, 123, 255, 0.45);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.depth-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 35%, rgba(15, 17, 20, 0.85) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc1IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wNSIgLz48L3N2Zz4=");
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.08; /* sin mix-blend-mode: mezclar en cada cuadro con el 3D era costoso */
+}
+
+.anywhere-head {
+  position: absolute;
+  left: 2rem;
+  top: 6.5rem;
+  z-index: 4;
+  max-width: 30rem;
+  pointer-events: none;
+}
+
+.anywhere-head h2 {
+  font-size: clamp(2.2rem, 5vw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  margin-bottom: 0.9rem;
+}
+
+.anywhere-head p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #b9bec6;
+  max-width: 34ch;
+}
+
+.anywhere-count {
+  position: absolute;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 4;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--azul-claro);
+}
+
+@media (max-width: 760px) {
+  .anywhere-head { left: 1rem; right: 1rem; top: 5rem; }
+  .anywhere-head p { font-size: 0.9rem; }
+  .text-3d { -webkit-text-stroke-width: 1px; }
+}
+
+/* =====================================================================
+   SPOTLIGHT — contacto antes del footer
+   ===================================================================== */
+
+.spotlight {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 40rem;
+  overflow: hidden;
+  background: #0f0f0f;
+}
+
+.spotlight h3 {
+  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.spotlight p {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.spotlight-title {
+  font-family: var(--serif);
+  font-size: 6rem;
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.spotlight-nav,
+.spotlight-footer {
+  position: absolute;
+  width: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #7a7a7a;
+  z-index: 3;
+}
+
+.spotlight-nav { top: 3.6rem; gap: 0.15rem; }
+
+.spotlight-nav p {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.05rem;
+}
+
+.spotlight-nav a { text-decoration: none; }
+.spotlight-nav a:hover { color: var(--papel); }
+
+.spotlight-footer { bottom: 0; }
+
+.spotlight-footer p {
+  text-align: center;
+  font-size: 0.65rem;
+  width: 34%;
+}
+
+.spotlight-marquee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  will-change: transform;
+}
+
+.spotlight-marquee-item {
+  flex-shrink: 0;
+  width: 18rem;
+  padding: 0 0.5rem;
+}
+
+.spotlight-marquee-item img {
+  width: 100%;
+  height: 10rem;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  border-radius: 6px;
+  background: #222;
+}
+
+.spotlight-content-wrapper {
+  position: relative;
+  width: 34%;
+  height: 100%;
+  padding-top: 8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin: 0 auto;
+  color: #fff;
+  mix-blend-mode: difference;
+  z-index: 2;
+}
+
+.spotlight-content-wrapper .spotlight-title { text-align: center; width: 17rem; }
+.spotlight-content-wrapper h3 { width: 20rem; text-align: center; }
+
+.spotlight-copy { display: flex; gap: 1rem; }
+.spotlight-copy p:nth-child(1) { text-align: right; }
+
+.spotlight-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.spotlight-cta {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.spotlight-cta:hover { background: #fff; color: #000; }
+
+.spotlight-cta--wa { background: #fff; color: #000; }
+.spotlight-cta--wa:hover { background: transparent; color: #fff; }
+
+.spotlight .line {
+  position: relative;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+@media (max-width: 1000px) {
+  .spotlight { min-height: 48rem; }
+  .spotlight-title { font-size: clamp(2.6rem, 11vw, 4rem); }
+  .spotlight-content-wrapper .spotlight-title { width: auto; max-width: 100%; }
+  .spotlight h3 { font-size: 1.2rem; }
+  .spotlight-content-wrapper h3 { width: auto; }
+  .spotlight-footer p { width: 100%; }
+  .spotlight-content-wrapper { width: 100%; padding: 19rem 1.5rem 8.5rem; gap: 1.2rem; justify-content: flex-end; }
+  .spotlight-copy { flex-direction: column; }
+  .spotlight-copy p:nth-child(1) { text-align: center; }
+  .spotlight-copy p { text-align: center; }
+}
+
+/* =====================================================================
+   FOOTER — anillo azul ondulante (más pequeño) + íconos tipo app
+   ===================================================================== */
+
+.site-footer {
+  position: relative;
+  background: var(--base-300);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4rem 2rem calc(2rem + var(--wave-h));
+  overflow: hidden;
+  --wave-h: 4.2rem;
+}
+
+.site-footer > *:not(.footer-waves) { position: relative; z-index: 1; }
+
+/* ---------- Olas azules (de tu código, solo la parte ondulante y en pequeño) ---------- */
+.footer-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--wave-h);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.footer-waves .wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%233b7bff' d='M0 60C100 20 200 20 300 60S500 100 600 60 800 20 900 60s200 40 300 0V120H0Z'/%3E%3C/svg%3E") repeat-x;
+  background-size: 40rem var(--wave-h);
+  animation: wave 10s linear infinite;
+}
+
+.footer-waves .wave-2 {
+  opacity: 0.5;
+  animation-delay: 0.2s;
+  animation-direction: reverse;
+  height: 80%;
+  background-size: 34rem calc(var(--wave-h) * 0.8);
+}
+
+.footer-waves .wave-3 {
+  opacity: 0.7;
+  animation-duration: 5s;
+  height: 60%;
+  background-size: 28rem calc(var(--wave-h) * 0.6);
+}
+
+@keyframes wave {
+  from { background-position-x: 0; }
+  to { background-position-x: -40rem; }
+}
+
+.footer-waves .wave-2 { animation-name: wave-2; }
+.footer-waves .wave-3 { animation-name: wave-3; }
+@keyframes wave-2 { to { background-position-x: -34rem; } }
+@keyframes wave-3 { to { background-position-x: -28rem; } }
+
+.footer-top {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 4rem;
+}
+
+.hero-visual {
+  --ring: 260px;
+  --icon: 44px;
+  position: relative;
+  width: var(--ring);
+  height: var(--ring);
+  margin: 0 auto;
+}
+
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  margin-top: -30px;
+  margin-left: -30px;
+  background: var(--brand);
+  width: 60px;
+  height: 60px;
+  border-radius: 60px;
+  filter: blur(30px);
+  opacity: 0;
+  transition: all cubic-bezier(0.5, 0.01, 0.14, 0.99) 600ms;
+}
+
+.hero__center {
+  height: var(--icon);
+  width: calc(var(--icon) * 2.55);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+}
+
+.hero__center__appicon-left,
+.hero__center__appicon-right {
+  height: var(--icon);
+  width: var(--icon);
+  border-radius: calc(var(--icon) / 3);
+  background-color: var(--bg-primary);
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: all cubic-bezier(1, 0, 0.46, 1) 1s;
+}
+
+/* Izquierda: tu logo (logo.png si existe, si no la versión vectorial) */
+.hero__center__appicon-left {
+  background-image: url("assets/img/marca/logo.webp"), url("assets/img/marca/logo.svg");
+  background-size: 82% auto, 82% auto;
+  transform: translateY(40px);
+}
+
+/* Derecha: el código </> */
+.hero__center__appicon-right {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b7bff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E");
+  background-size: 52% auto;
+  transform: translateY(-40px);
+}
+
+.hero__center__plus {
+  fill: var(--bg-primary);
+  transform: rotate(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: all cubic-bezier(1, 0, 0.46, 1) 1s;
+}
+
+.ring {
+  margin: 0 auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ellipse {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  transform-origin: center;
+  transition: all cubic-bezier(0.5, 0.01, 0.14, 0.99) 6s;
+  transform: rotate(0);
+  opacity: 0;
+}
+
+.site-footer.loading-done .hero-visual::before { opacity: 1; }
+.site-footer.loading-done .hero__center__appicon-left,
+.site-footer.loading-done .hero__center__appicon-right { transform: translateY(0); opacity: 1; }
+.site-footer.loading-done .hero__center__plus { transform: rotate(45deg); opacity: 1; }
+.site-footer.loading-done .e-1 { transform: rotate(165deg); opacity: 1; }
+.site-footer.loading-done .e-2 { transform: rotate(150deg); opacity: 0.9; }
+.site-footer.loading-done .e-3 { transform: rotate(135deg); opacity: 0.8; }
+.site-footer.loading-done .e-4 { transform: rotate(120deg); opacity: 0.7; }
+.site-footer.loading-done .e-5 { transform: rotate(105deg); opacity: 0.6; }
+.site-footer.loading-done .e-6 { transform: rotate(90deg); opacity: 0.5; }
+.site-footer.loading-done .e-7 { transform: rotate(75deg); opacity: 0.4; }
+.site-footer.loading-done .e-8 { transform: rotate(60deg); opacity: 0.3; }
+.site-footer.loading-done .e-9 { transform: rotate(45deg); opacity: 0.2; }
+.site-footer.loading-done .e-10 { transform: rotate(30deg); opacity: 0.1; }
+.site-footer.loading-done .e-11 { transform: rotate(15deg); opacity: 0.06; }
+.site-footer.loading-done .e-12 { transform: rotate(0deg); opacity: 0.03; }
+
+.spin { animation: spin 150s linear infinite; }
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.footer-brand {
+  font-size: clamp(1.8rem, 3.4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.footer-lead {
+  color: var(--gris);
+  font-size: 1rem;
+  max-width: 40ch;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin-top: 0.4rem;
+}
+
+.footer-nav a {
+  color: #c3c8cf;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.footer-nav a:hover { color: var(--brand); }
+
+/* Íconos del footer con el estilo de los "app icons" del anillo */
+.footer-icons {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 3rem auto 0;
+}
+
+.footer-appicon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
+  background: var(--bg-primary);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: transform cubic-bezier(1, 0, 0.46, 1) 1s, opacity cubic-bezier(1, 0, 0.46, 1) 1s, box-shadow 0.3s;
+}
+
+.footer-icons li:nth-child(even) .footer-appicon { transform: translateY(-40px); }
+.footer-icons li:nth-child(2) .footer-appicon { transition-delay: 0.1s; }
+.footer-icons li:nth-child(3) .footer-appicon { transition-delay: 0.2s; }
+.footer-icons li:nth-child(4) .footer-appicon { transition-delay: 0.3s; }
+.footer-icons li:nth-child(5) .footer-appicon { transition-delay: 0.4s; }
+.footer-icons li:nth-child(6) .footer-appicon { transition-delay: 0.5s; }
+
+.footer-appicon svg { width: 46%; height: 46%; }
+
+.site-footer.loading-done .footer-appicon,
+.site-footer.loading-done .footer-icons li:nth-child(even) .footer-appicon { opacity: 1; transform: translateY(0); }
+
+.site-footer.loading-done .footer-appicon:hover {
+  transform: translateY(-4px);
+  transition-delay: 0s;
+  transition-duration: 0.3s;
+  box-shadow: 0 0 0 3px rgba(82, 163, 255, 0.45), 0 0 26px rgba(82, 163, 255, 0.55);
+}
+
+.copyright {
+  text-align: center;
+  color: #6b7078;
+  font-size: 0.8rem;
+  margin-top: 2.2rem;
+}
+
+@media (max-width: 760px) {
+  .footer-top { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+  .footer-info { align-items: center; }
+  .footer-nav { justify-content: center; }
+  .hero-visual { --ring: 210px; --icon: 38px; }
+}
+
+/* =====================================================================
+   Movimiento reducido
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .image-container.intro { display: none; }
+  .hero-bg-content,
+  .hero-outro-content { display: none; }
+}
+
+</style>
+
+  <!-- Librerías: GSAP (ScrollTrigger + SplitText), Lenis y Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://esm.sh/gsap@3.13.0",
+      "gsap/ScrollTrigger": "https://esm.sh/gsap@3.13.0/ScrollTrigger",
+      "gsap/SplitText": "https://esm.sh/gsap@3.13.0/SplitText",
+      "lenis": "https://esm.sh/lenis@1.3.4",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script>
+/*
+ * Contenido editable de Web Systems Agency.
+ * Cambia aquí los textos, proyectos, fichas y lugares sin tocar la lógica de las animaciones.
+ */
+window.WSA_CONTENT = {
+  marca: 'Web Systems Agency',
+
+  // Proyectos que aparecen en las páginas 3D animadas y en la lista de proyectos.
+  // "pagina" es una captura vertical (480×840) y "escritorio" una horizontal (768×432).
+  proyectos: [
+    {
+      nombre: 'Jeniffer Photography',
+      tipo: 'Sitio web',
+      descripcion: 'Sitio para una fotógrafa de bodas, quinceaños y cumpleaños en Nicaragua, con reservas por WhatsApp.',
+      stack: ['Node.js', 'Three.js', 'GSAP'],
+      pagina: 'assets/img/proyectos/jeniffer-photography-pagina.webp',
+      escritorio: 'assets/img/proyectos/jeniffer-photography-escritorio.webp',
+      url: ''
+    },
+    {
+      nombre: 'Huevos Habibí',
+      tipo: 'Sitio web',
+      descripcion: 'Sitio para una granja de San Ramón, Matagalpa: su historia, sus productos y cómo hacer pedidos.',
+      stack: ['HTML', 'CSS', 'JavaScript'],
+      pagina: 'assets/img/proyectos/huevos-habibi-pagina.webp',
+      escritorio: 'assets/img/proyectos/huevos-habibi-escritorio.webp',
+      url: ''
+    },
+    {
+      nombre: 'Cruz Renovations',
+      tipo: 'Landing page',
+      descripcion: 'Landing para una empresa de remodelación en California, con páginas prerenderizadas para buscadores.',
+      stack: ['Vite', 'TypeScript', 'Playwright'],
+      pagina: 'assets/img/proyectos/cruz-renovations-pagina.webp',
+      escritorio: 'assets/img/proyectos/cruz-renovations-escritorio.webp',
+      url: ''
+    },
+    {
+      nombre: 'Aftermath',
+      tipo: 'Aplicación web',
+      descripcion: 'Simulador que muestra las consecuencias de una decisión antes de tomarla.',
+      stack: ['Node.js', 'JavaScript', 'SVG'],
+      pagina: 'assets/img/proyectos/aftermath-pagina.webp',
+      escritorio: 'assets/img/proyectos/aftermath-escritorio.webp',
+      url: ''
+    },
+    {
+      nombre: 'Web Performance Autopsy',
+      tipo: 'Software open source',
+      descripcion: 'Herramienta que explica por qué una web carga lento y qué conviene arreglar primero.',
+      stack: ['TypeScript', 'CLI', 'Chrome DevTools'],
+      pagina: 'assets/img/proyectos/web-performance-autopsy-pagina.webp',
+      escritorio: 'assets/img/proyectos/web-performance-autopsy-escritorio.webp',
+      url: 'https://github.com/AleReyes77/web-performance-autopsy'
+    }
+  ],
+
+  // Fichas que giran en el fondo de la sección de proyectos (36 = cuadrícula de 6×6).
+  // "codigo" va en la cara oscura; "valor" en la cara azul (lo que gana el cliente).
+  fichas: [
+    { codigo: '<html>', valor: 'Sitios web a medida' },
+    { codigo: 'React', valor: 'Interfaces rápidas' },
+    { codigo: 'Next.js', valor: 'SEO desde el día uno' },
+    { codigo: 'Node.js', valor: 'APIs y backend' },
+    { codigo: 'TypeScript', valor: 'Menos errores en producción' },
+    { codigo: 'Flutter', valor: 'Apps iOS y Android' },
+    { codigo: 'React Native', valor: 'Una app, dos tiendas' },
+    { codigo: 'Swift', valor: 'Apps nativas iOS' },
+    { codigo: 'Kotlin', valor: 'Apps nativas Android' },
+    { codigo: 'Python', valor: 'Automatiza tareas' },
+    { codigo: 'PostgreSQL', valor: 'Datos bien ordenados' },
+    { codigo: 'Docker', valor: 'Despliegues repetibles' },
+    { codigo: 'git push', valor: 'Avances cada semana' },
+    { codigo: 'npm run build', valor: 'Carga en segundos' },
+    { codigo: '200 OK', valor: 'Sitio siempre arriba' },
+    { codigo: '✓ tests', valor: 'Pruebas automáticas' },
+    { codigo: 'CI/CD', valor: 'Publicar sin miedo' },
+    { codigo: 'HTTPS', valor: 'Seguro por defecto' },
+    { codigo: 'a11y', valor: 'Accesible para todos' },
+    { codigo: 'UX/UI', valor: 'Fácil de usar' },
+    { codigo: 'Figma', valor: 'Prototipo antes del código' },
+    { codigo: 'Stripe', valor: 'Cobros en línea' },
+    { codigo: 'WhatsApp API', valor: 'Reservas por WhatsApp' },
+    { codigo: 'AWS', valor: 'Crece contigo' },
+    { codigo: 'Firebase', valor: 'Datos en tiempo real' },
+    { codigo: 'GSAP', valor: 'Animaciones que venden' },
+    { codigo: 'Three.js', valor: 'Experiencias 3D' },
+    { codigo: 'LCP < 2.5s', valor: 'Google lo premia' },
+    { codigo: 'README.md', valor: 'Documentación incluida' },
+    { codigo: '/admin', valor: 'Tú editas tu contenido' },
+    { codigo: '{ }', valor: 'Código propio, sin plantillas' },
+    { codigo: 'git clone', valor: 'El código es tuyo' },
+    { codigo: 'uptime', valor: 'Soporte después de publicar' },
+    { codigo: 'sprint', valor: 'Entregas por etapas' },
+    { codigo: 'bug → fix', valor: 'Correcciones incluidas' },
+    { codigo: 'deploy', valor: 'De la idea a producción' }
+  ],
+
+  // Sección "Programo donde sea": cards flotantes con sitios web que he hecho.
+  // Agrega o quita sitios aquí; las capturas van en assets/img/webs/ en formato .webp.
+  dondeSea: {
+    frases: ['PROGRAMO DONDE SEA', 'ENTREGO A TIEMPO', 'CERO EXCUSAS', 'HECHO A MANO'],
+    sitios: [
+      {
+        nombre: 'Dra. Valentina Reyes',
+        tipo: 'Abogada',
+        texto: 'Sitio para una abogada de derecho corporativo y civil, con consulta gratuita desde la portada.',
+        etiquetas: ['Servicios', 'Testimonios', 'Contacto'],
+        img: 'assets/img/webs/abogada-valentina-reyes.webp'
+      },
+      {
+        nombre: 'Ferretería Alisson',
+        tipo: 'Ferretería',
+        texto: 'Catálogo con buscador y carrito para una ferretería de Ciudad Darío, Matagalpa.',
+        etiquetas: ['Productos', 'Carrito', 'Galería'],
+        img: 'assets/img/webs/ferreteria-alisson.webp'
+      },
+      {
+        nombre: 'Arctic',
+        tipo: 'Arquitectura',
+        texto: 'Portafolio de un estudio de arquitectura e interiorismo, con una ficha por proyecto.',
+        etiquetas: ['Proyectos', 'Interiorismo', 'Estudio'],
+        img: 'assets/img/webs/arctic.webp'
+      },
+      {
+        nombre: 'Alchemico',
+        tipo: 'Restaurante',
+        texto: 'Sitio para un restaurante italiano moderno, con su menú y galería de platos.',
+        etiquetas: ['Menú', 'Galería', 'Italiano'],
+        img: 'assets/img/webs/alchemico.webp'
+      },
+      {
+        nombre: 'Skand Villae',
+        tipo: 'Arquitectura 3D',
+        texto: 'Presentación de una villa con concepto, planos y un modelo 3D que se gira 360°.',
+        etiquetas: ['Three.js', '360°', 'Planos'],
+        img: 'assets/img/webs/skand-villae.webp'
+      },
+      {
+        nombre: 'Vanguard Cut',
+        tipo: 'Barbería',
+        texto: 'Sitio para una barbería moderna con servicios, galería, testimonios y reservas.',
+        etiquetas: ['Reservas', 'Servicios', 'Galería'],
+        img: 'assets/img/webs/vanguard-cut.webp'
+      },
+      {
+        nombre: 'Web 2025 Evolución',
+        tipo: 'Sitio tecnológico',
+        texto: 'Sitio con asistente virtual en chat, portafolio, precios y blog.',
+        etiquetas: ['Chatbot', 'React', 'Three.js'],
+        img: 'assets/img/webs/web-2025-evolucion.webp'
+      }
+    ]
+  }
+};
+
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#proyectos">Saltar al contenido</a>
+
+  <!-- Logo y menú fijos -->
+  <a class="site-logo" href="#inicio" aria-label="Web Systems Agency, ir al inicio">
+    <!-- Guarda tu logo como assets/img/marca/logo.webp; mientras tanto se usa logo.svg -->
+    <img src="assets/img/marca/logo.webp" data-fallback="assets/img/marca/logo.svg" alt="" width="44" height="44">
+  </a>
+  <header class="site-bar">
+    <span class="site-wordmark">Web Systems Agency</span>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#donde-sea">Donde sea</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <div class="site-strip" aria-hidden="true">
+    <p>© 2026 Web Systems Agency</p>
+    <p>Web, software y apps móviles</p>
+  </div>
+
+  <main>
+    <!-- ============ HERO: zoom por la ventana del avión + slit reveal ============ -->
+    <section class="hero" id="inicio" aria-label="Presentación">
+      <div class="hero-fg-content">
+        <div class="hero-fg-img">
+          <!-- Guarda tu foto en el escritorio como assets/img/hero/escritorio.webp -->
+          <img src="assets/img/hero/escritorio.webp" data-fallback="assets/img/donde-sea/restaurante.webp" alt="Alejandro Reyes programando en su escritorio" decoding="async">
+        </div>
+        <div class="hero-fg-header">
+          <h2 class="hero-brand">Web Systems Agency</h2>
+        </div>
+        <div class="hero-fg-overlay-dark"></div>
+        <div class="hero-fg-overlay"></div>
+      </div>
+
+      <div class="hero-bg-content">
+        <div class="hero-bg-content-col">
+          <div class="hero-bg-content-copy">
+            <h3>Web</h3>
+            <p>Sitios y sistemas web a medida: rápidos, seguros y fáciles de administrar. Nada de plantillas recicladas.</p>
+          </div>
+        </div>
+        <div class="hero-bg-content-col">
+          <div class="hero-bg-content-copy">
+            <h3>Apps</h3>
+            <p>Apps móviles para iOS y Android y software que automatiza lo que hoy tu equipo hace a mano.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-outro-content">
+        <div class="hero-outro-img">
+          <img src="assets/img/donde-sea/avion.webp" alt="" width="848" height="1264">
+        </div>
+        <div class="hero-outro-img">
+          <img src="assets/img/donde-sea/moto.webp" alt="" width="896" height="1200">
+        </div>
+        <div class="hero-outro-header">
+          <h3>Programo donde sea para que tu proyecto llegue a tiempo.</h3>
+        </div>
+      </div>
+
+      <!-- Intro: la imagen hace zoom y deja ver el hero de atrás; el título se va con ella -->
+      <div class="image-container intro">
+        <!-- Fondo ya desenfocado (imagen diminuta): no le cuesta nada al navegador al hacer scroll -->
+        <div class="intro-backdrop" aria-hidden="true"></div>
+        <div class="intro-frame" aria-hidden="true">
+          <!-- data-focus-x / data-focus-y: punto de la imagen hacia donde entra el zoom (0 a 1) -->
+          <img class="intro-img" src="assets/img/intro/avion-ventana.webp" alt="" width="848" height="1264" data-focus-x="0.47" data-focus-y="0.44" fetchpriority="high">
+        </div>
+        <h1 class="intro-title" lang="en">We create the systems of the future</h1>
+        <p class="intro-cue" aria-hidden="true">Desliza para despegar</p>
+      </div>
+    </section>
+
+    <section class="about" aria-label="Sobre la agencia">
+      <h3>Diseño, programo y publico tu sitio, tu sistema o tu app. Hablas directo con quien escribe el código.</h3>
+    </section>
+
+    <!-- ============ PROYECTOS: páginas iso + tipeo + figuras 3D + fichas que giran ============ -->
+    <section class="work" id="proyectos" aria-labelledby="work-title">
+      <div class="work-sticky work-sticky--bg" aria-hidden="true">
+        <canvas class="tiles-canvas"></canvas>
+        <div class="work-shade"></div>
+      </div>
+      <div class="work-sticky work-sticky--fx" aria-hidden="true">
+        <canvas class="glyphs-canvas"></canvas>
+      </div>
+
+      <div class="hero-container work-stage">
+        <div class="animation-container" aria-hidden="true">
+          <div class="animation-pages-container"></div>
+        </div>
+        <div class="course-title-container">
+          <div class="course-title">
+            <h2 id="work-title" class="typed" data-preserve-layout data-glitch-cycles="10" data-glitch-interval="70" data-glitch-chance="1" data-glitch-symbols-start="■▇▆▅▄▃▁▉▊▌▍▎▏">Lo que he desarrollado</h2>
+            <p class="typed work-sub" data-glitch-cycles="24" data-glitch-cycle-variance=".4" data-glitch-chance=".9" data-glitch-interval="40" data-typing-speed="14" data-glitch-symbols-start="-" data-glitch-symbols-end="0123456789" data-glitch-symbols-variance=".5">Sitios web, sistemas y herramientas que diseñé y programé de principio a fin.</p>
+            <a class="btn-header-enroll fade-up" href="#contacto">Cotizar mi proyecto</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-list">
+        <ol class="work-items"></ol>
+      </div>
+
+      <div class="work-manifest">
+        <h3 class="typed" data-preserve-layout data-glitch-cycles="8" data-glitch-interval="60" data-glitch-chance=".8">Dos caras de cada proyecto</h3>
+        <p>Cada ficha que gira tiene la tecnología de un lado y lo que ganas con ella del otro.</p>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAMO DONDE SEA: cards flotantes en 3D ============ -->
+    <section class="anywhere" id="donde-sea" aria-labelledby="anywhere-title">
+      <div class="anywhere-sticky">
+        <div class="viewport-3d">
+          <div class="world-3d"></div>
+        </div>
+        <div class="depth-overlay"></div>
+        <div class="noise-overlay"></div>
+        <div class="anywhere-head">
+          <h2 id="anywhere-title">Programo donde sea</h2>
+          <p>Restaurante, moto, playa o avión: cambia el lugar, no la entrega. Estos son algunos de los sitios que he hecho.</p>
+        </div>
+        <p class="anywhere-count" aria-live="polite"><span class="anywhere-count-now"></span></p>
+        <ul class="sr-only anywhere-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ SPOTLIGHT: contacto antes del footer ============ -->
+    <section class="spotlight" id="contacto" aria-labelledby="spotlight-title">
+      <div class="spotlight-nav">
+        <p><a href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">@websystemsagency</a></p>
+        <p>
+          <a href="https://wa.me/50576287760" target="_blank" rel="noopener">WhatsApp</a>,
+          <a href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Instagram</a>,
+          <a href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Facebook</a>
+        </p>
+      </div>
+
+      <div class="spotlight-marquee" aria-hidden="true">
+        <div class="spotlight-marquee-track">
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/jeniffer-photography-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/cruz-renovations-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/donde-sea/restaurante.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/huevos-habibi-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/aftermath-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/web-performance-autopsy-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+
+      <div class="spotlight-content-wrapper">
+        <h2 id="spotlight-title" class="spotlight-title">Web Systems Agency</h2>
+        <h3>Hacemos lo que otros intentan copiar</h3>
+        <div class="spotlight-copy">
+          <p>Web Systems Agency diseña y programa sitios web, sistemas y apps móviles para negocios que necesitan algo que funcione de verdad, no solo que se vea bien.</p>
+          <p>Cada proyecto se construye a mano, se prueba antes de publicarse y se entrega con su código y su documentación. Escríbenos y cuéntanos tu idea.</p>
+        </div>
+        <div class="spotlight-ctas">
+          <a class="spotlight-cta spotlight-cta--wa" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="spotlight-cta" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Escribir por Instagram</a>
+          <a class="spotlight-cta" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Escribir por Facebook</a>
+        </div>
+      </div>
+
+      <div class="spotlight-footer">
+        <p>Web Systems Agency es la agencia y el portafolio de Alejandro Reyes, desarrollador web, de software y de aplicaciones móviles. Cada sitio, sistema y app se piensa para el negocio que lo usa, se programa con código propio y se acompaña después de publicarse.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER: anillo azul + íconos tipo app + olas azules ============ -->
+  <footer class="site-footer">
+    <!-- Olas azules (solo la parte ondulante de tu código, en pequeño y detrás del contenido) -->
+    <div class="footer-waves" aria-hidden="true">
+      <div class="wave"></div>
+      <div class="wave wave-2"></div>
+      <div class="wave wave-3"></div>
+    </div>
+    <div class="footer-top">
+      <div class="hero-visual" aria-hidden="true">
+        <svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg" class="ring">
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-1" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-2" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-3" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-4" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-5" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-6" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-7" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-8" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-9" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-10" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-11" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-12" />
+        </svg>
+        <div class="hero__center">
+          <div class="hero__center__appicon-left"></div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M7.5036 2.46533V6.49634L11.5346 6.49634V7.50409L7.5036 7.50409L7.5036 11.5351H6.49585L6.49585 7.50409H2.46484V6.49634H6.49585V2.46533H7.5036Z" class="hero__center__plus"/>
+          </svg>
+          <div class="hero__center__appicon-right"></div>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <p class="footer-brand">Web Systems Agency</p>
+        <p class="footer-lead">Tu idea más mi código. Sitios web, software y apps móviles.</p>
+        <nav class="footer-nav" aria-label="Pie de página">
+          <a href="#inicio">Inicio</a>
+          <a href="#proyectos">Proyectos</a>
+          <a href="#donde-sea">Donde sea</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </div>
+    </div>
+
+    <ul class="footer-icons" aria-label="Redes sociales">
+      <li>
+        <a class="footer-appicon" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener" aria-label="Facebook de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener" aria-label="Instagram de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <defs><radialGradient id="ig-g" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs>
+            <path fill="url(#ig-g)" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.88 5.88 0 0 0-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://github.com/AleReyes77" target="_blank" rel="noopener" aria-label="GitHub de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://codepen.io/jmoubwkz-the-lessful" target="_blank" rel="noopener" aria-label="CodePen de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111111" d="M18.144 13.067v-2.134L16.55 12zm1.276 1.194a.628.628 0 01-.006.083l-.005.028-.011.053-.01.031c-.005.016-.01.031-.017.047l-.014.03a.78.78 0 01-.021.043l-.019.03a.57.57 0 01-.08.1l-.026.025a.602.602 0 01-.036.03l-.029.022-.01.008-6.782 4.522a.637.637 0 01-.708 0L4.864 14.79l-.01-.008a.599.599 0 01-.065-.052l-.026-.025-.032-.034-.021-.028a.588.588 0 01-.067-.11l-.014-.031a.644.644 0 01-.017-.047l-.01-.03c-.004-.018-.008-.036-.01-.054l-.006-.028a.628.628 0 01-.006-.083V9.739c0-.028.002-.055.006-.083l.005-.027.011-.054.01-.03a.574.574 0 01.12-.217l.031-.034.026-.025a.62.62 0 01.065-.052l.01-.008 6.782-4.521a.638.638 0 01.708 0l6.782 4.521.01.008.03.022.035.03c.01.008.017.016.026.025a.545.545 0 01.08.1l.019.03a.633.633 0 01.021.043l.014.03c.007.016.012.032.017.047l.01.031c.004.018.008.036.01.054l.006.027a.619.619 0 01.006.083zM12 0C5.373 0 0 5.372 0 12 0 18.627 5.373 24 12 24c6.628 0 12-5.372 12-12 0-6.627-5.372-12-12-12m0 10.492L9.745 12 12 13.51 14.255 12zm.638 4.124v2.975l4.996-3.33-2.232-1.493zm-6.272-.356l4.996 3.33v-2.974l-2.764-1.849zm11.268-4.52l-4.996-3.33v2.974l2.764 1.85zm-6.272-.356V6.41L6.366 9.74l2.232 1.493zm-5.506 1.549v2.134L7.45 12Z"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.sololearn.com/es/profile/10078508" target="_blank" rel="noopener" aria-label="Perfil de Sololearn de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#149EF2" d="M18.621 16.084a8.483 8.483 0 0 1-2.922 6.427c-.603.53-.19 1.522.613 1.442a9.039 9.039 0 0 0 1.587-.3 8.32 8.32 0 0 0 5.787-5.887 8.555 8.555 0 0 0-8.258-10.832 9.012 9.012 0 0 0-1.045.06c-.794.1-.995 1.161-.29 1.542 2.701 1.452 4.53 4.285 4.53 7.548zM7.906 18.597a8.538 8.538 0 0 1-6.45-2.913c-.532-.6-1.527-.19-1.446.61a8.943 8.943 0 0 0 .3 1.582c.794 2.823 3.064 5.026 5.907 5.766 5.727 1.492 10.87-2.773 10.87-8.229 0-.35-.02-.7-.06-1.04-.1-.792-1.165-.992-1.547-.29a8.597 8.597 0 0 1-7.574 4.514zM5.382 7.916a8.483 8.483 0 0 1 2.924-6.427c.603-.531.19-1.522-.613-1.442a9.93 9.93 0 0 0-1.598.29A8.339 8.339 0 0 0 .31 6.224a8.555 8.555 0 0 0 8.258 10.832c.352 0 .704-.02 1.045-.06.794-.1.995-1.162.29-1.542a8.54 8.541 0 0 1-4.52-7.538zm10.72-2.513a8.538 8.538 0 0 1 6.45 2.913c.53.6 1.526.19 1.445-.61a8.945 8.945 0 0 0-.3-1.583C22.902 3.3 20.632 1.098 17.788.357 12.071-1.145 6.928 3.12 6.928 8.576c0 .35.02.7.06 1.041.1.791 1.168.991 1.549.29A8.58 8.58 0 0 1 16.1 5.404z"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://wa.me/50576287760" target="_blank" rel="noopener" aria-label="WhatsApp de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </a>
+      </li>
+    </ul>
+
+    <p class="copyright">© 2026 Web Systems Agency. Hecho a mano por Alejandro Reyes.</p>
+  </footer>
+
+  <script type="module">
+/* ===== js/nucleo.js ===== */
+/* Núcleo: scroll suave (Lenis) + GSAP compartidos por todas las secciones. */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// En celulares, la barra del navegador cambia el alto al hacer scroll: no recalcular todo por eso
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+// Imágenes con respaldo: si la principal no existe (p. ej. logo.webp todavía no guardado) usa data-fallback
+document.querySelectorAll("img[data-fallback]").forEach((img) => {
+  const useFallback = () => {
+    if (img.dataset.fallback && img.src.indexOf(img.dataset.fallback) === -1) img.src = img.dataset.fallback;
+  };
+  if (img.complete && img.naturalWidth === 0) useFallback();
+  else img.addEventListener("error", useFallback, { once: true });
+});
+
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis();
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+}
+
+// Enlaces internos (#proyectos, #contacto…) con el mismo scroll suave
+document.addEventListener("click", (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const id = link.getAttribute("href");
+  const target = id.length > 1 && document.querySelector(id);
+  if (!target) return;
+  event.preventDefault();
+  if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+  else target.scrollIntoView();
+  history.replaceState(null, "", id);
+});
+
+// Ejecuta una función solo cuando un elemento está cerca de la pantalla
+function whenVisible(element, onChange, rootMargin = "0px") {
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((entry) => onChange(entry.isIntersecting)),
+    { rootMargin }
+  );
+  io.observe(element);
+  return io;
+}
+
+window.WSA = { gsap, ScrollTrigger, SplitText, lenis, reduced, whenVisible };
+
+// Recalcula posiciones cuando terminan de cargar fuentes e imágenes
+document.fonts?.ready.then(() => ScrollTrigger.refresh());
+window.addEventListener("load", () => ScrollTrigger.refresh());
+
+</script>
+  <script type="module">
+/* ===== js/hero.js ===== */
+/*
+ * Hero: primero el zoom por la ventana del avión (tu código 1) con el título
+ * "We create the systems of the future", y al terminar el "slit reveal" (tu código 2),
+ * todo en un solo pin.
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+const { reduced } = window.WSA;
+
+const hero = document.querySelector(".hero");
+const intro = hero.querySelector(".intro");
+const introFrame = intro.querySelector(".intro-frame");
+const introImg = intro.querySelector(".intro-img");
+const introTitle = intro.querySelector(".intro-title");
+const introCue = intro.querySelector(".intro-cue");
+const fgImage = hero.querySelector(".hero-fg-img img");
+const strip = document.querySelector(".site-strip");
+
+const fgContent = hero.querySelector(".hero-fg-content");
+const fgOverlayDark = hero.querySelector(".hero-fg-overlay-dark");
+const fgOverlayAccent = hero.querySelector(".hero-fg-overlay");
+const bgCopyLeft = hero.querySelectorAll(".hero-bg-content-copy")[0];
+const bgCopyRight = hero.querySelectorAll(".hero-bg-content-copy")[1];
+const outroImgTop = hero.querySelectorAll(".hero-outro-img")[0];
+const outroImgBottom = hero.querySelectorAll(".hero-outro-img")[1];
+
+/* ---------- Encuadre de la foto de la intro ----------
+   La foto se ajusta al alto de la pantalla y se centra en el punto de zoom
+   (data-focus-x / data-focus-y), para no estirarla ni pixelarla. */
+let lastLayout = "";
+function layoutIntro() {
+  const W = hero.clientWidth;
+  const H = hero.clientHeight;
+  const key = `${W}x${H}`;
+  if (key === lastLayout) return;
+  lastLayout = key;
+  const w = introImg.naturalWidth || +introImg.getAttribute("width");
+  const h = introImg.naturalHeight || +introImg.getAttribute("height");
+  const fx = parseFloat(introImg.dataset.focusX) || 0.5;
+  const fy = parseFloat(introImg.dataset.focusY) || 0.5;
+  const rw = w * (H / h);
+  let left;
+  if (rw >= W) {
+    left = gsap.utils.clamp(W - rw, 0, W / 2 - fx * rw);
+    intro.classList.remove("is-contained");
+  } else {
+    left = (W - rw) / 2;
+    intro.classList.add("is-contained");
+  }
+  gsap.set(introImg, { width: rw, height: H, left });
+  gsap.set(introFrame, { transformOrigin: `${left + fx * rw}px ${fy * H}px` });
+}
+
+if (introImg.complete) layoutIntro();
+else introImg.addEventListener("load", layoutIntro, { once: true });
+window.addEventListener("resize", layoutIntro);
+
+/* ---------- Si la persona prefiere menos movimiento: hero estático ---------- */
+if (reduced) {
+  intro.remove();
+} else {
+  /* Entrada del título al cargar (líneas que suben dentro de su máscara) */
+  let titleSplit = null;
+  document.fonts.ready.then(() => {
+    titleSplit = SplitText.create(introTitle, { type: "lines", mask: "lines", linesClass: "line" });
+    gsap.from(titleSplit.lines, { yPercent: 105, duration: 1.1, stagger: 0.09, ease: "power4.out", delay: 0.15 });
+  });
+
+  /* Zoom de la intro (mismos valores de tu código: scale 2, z 350, power1.inOut).
+     El título sube y se desvanece junto con la foto. */
+  const introTl = gsap
+    .timeline({ paused: true })
+    .to(introFrame, { scale: 2, z: 350, ease: "power1.inOut", duration: 1 })
+    .to(fgImage, { scale: 1.1, transformOrigin: "center center", ease: "power1.inOut", duration: 1 }, "<")
+    .to(introCue, { autoAlpha: 0, duration: 0.12 }, 0)
+    .to(introTitle, { yPercent: -35, scale: 1.06, transformOrigin: "left bottom", ease: "power1.in", duration: 0.6 }, 0.1)
+    .to(introTitle, { autoAlpha: 0, ease: "power1.in", duration: 0.45 }, 0.45)
+    .to(intro, { autoAlpha: 0, ease: "power1.in", duration: 0.35 }, 0.65);
+
+  /* Líneas del texto final (SplitText con máscara), cuando ya cargó la fuente */
+  let outroHeaderSplit = null;
+  document.fonts.ready.then(() => {
+    outroHeaderSplit = SplitText.create(".hero-outro-header h3", {
+      type: "lines",
+      mask: "lines",
+      linesClass: "line",
+    });
+    gsap.set(outroHeaderSplit.lines, { y: "100%" });
+  });
+
+  let areOutroLinesRevealed = false;
+  let lastIntro = -1;
+  let lastSlit = -1;
+
+  // Duración en pantallas: 1.5 para la intro + 5 para el slit reveal
+  const INTRO = 1.5;
+  const SLIT = 5;
+  const introShare = INTRO / (INTRO + SLIT);
+
+  function updateSlit(scrollProgress) {
+    const phase1Progress = gsap.utils.clamp(0, 1, scrollProgress / 0.25);
+    const slitLeftEdge = gsap.utils.interpolate(0, 48, phase1Progress);
+    const slitRightEdge = gsap.utils.interpolate(100, 52, phase1Progress);
+    const phase2Progress = gsap.utils.clamp(0, 1, (scrollProgress - 0.25) / 0.2);
+    const phase3Progress = gsap.utils.clamp(0, 1, (scrollProgress - 0.45) / 0.2);
+
+    // Un solo set por elemento y por cuadro
+    gsap.set(fgContent, {
+      clipPath: `polygon(${slitLeftEdge}% 0%, ${slitRightEdge}% 0%, ${slitRightEdge}% 100%, ${slitLeftEdge}% 100%)`,
+      rotate: gsap.utils.interpolate(0, 65, phase2Progress),
+      scale: gsap.utils.interpolate(1, 0, phase3Progress),
+    });
+    gsap.set(fgOverlayDark, { opacity: phase1Progress });
+    gsap.set(bgCopyLeft, { x: `${gsap.utils.interpolate(0, 100, phase3Progress)}%` });
+    gsap.set(bgCopyRight, { x: `${gsap.utils.interpolate(0, -100, phase3Progress)}%` });
+
+    const phase3OverlayProgress = gsap.utils.clamp(0, 1, (scrollProgress - 0.45) / 0.05);
+    gsap.set(fgOverlayAccent, { opacity: phase3OverlayProgress });
+
+    const phase4Progress = gsap.utils.clamp(0, 1, (scrollProgress - 0.65) / 0.2);
+    const topImgBottomEdge = gsap.utils.interpolate(0, 100, phase4Progress);
+    gsap.set(outroImgTop, {
+      clipPath: `polygon(0% 0%, 100% 0%, 100% ${topImgBottomEdge}%, 0% ${topImgBottomEdge}%)`,
+    });
+    const bottomImgTopEdge = gsap.utils.interpolate(100, 0, phase4Progress);
+    gsap.set(outroImgBottom, {
+      clipPath: `polygon(0% ${bottomImgTopEdge}%, 100% ${bottomImgTopEdge}%, 100% 100%, 0% 100%)`,
+    });
+
+    if (!outroHeaderSplit) return;
+    if (scrollProgress >= 0.9 && !areOutroLinesRevealed) {
+      areOutroLinesRevealed = true;
+      gsap.to(outroHeaderSplit.lines, { y: "0%", duration: 0.75, stagger: 0.1, ease: "power3.out" });
+    } else if (scrollProgress < 0.9 && areOutroLinesRevealed) {
+      areOutroLinesRevealed = false;
+      gsap.to(outroHeaderSplit.lines, { y: "100%", duration: 0.25, stagger: -0.05, ease: "power3.out" });
+    }
+  }
+
+  ScrollTrigger.create({
+    trigger: hero,
+    start: "top top",
+    end: () => `+=${window.innerHeight * (INTRO + SLIT)}px`,
+    pin: true,
+    pinSpacing: true,
+    invalidateOnRefresh: true,
+    onLeave: () => strip.classList.add("is-hidden"),
+    onEnterBack: () => strip.classList.remove("is-hidden"),
+    onUpdate: (self) => {
+      const p = self.progress;
+
+      // Solo recalcula lo que cambió: durante la intro el slit no se toca y viceversa
+      const introProgress = gsap.utils.clamp(0, 1, p / introShare);
+      if (introProgress !== lastIntro) {
+        lastIntro = introProgress;
+        introTl.progress(introProgress);
+      }
+
+      const slitProgress = gsap.utils.clamp(0, 1, (p - introShare) / (1 - introShare));
+      if (slitProgress !== lastSlit) {
+        lastSlit = slitProgress;
+        updateSlit(slitProgress);
+      }
+    },
+  });
+}
+
+</script>
+  <script type="module">
+/* ===== js/proyectos.js ===== */
+/*
+ * Sección de proyectos:
+ *  1. Páginas isométricas que entran y salen (tu código 3) con capturas de tus proyectos.
+ *  2. Lista de proyectos.
+ *  3. Efecto de tipeo con glitch (tu código 4).
+ *  4. Fondo de fichas que giran (tu código 6) con tecnología de un lado y beneficio del otro.
+ *  5. Figuras de programación transparentes flotando (tu código 5).
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const { reduced, whenVisible } = window.WSA;
+const C = window.WSA_CONTENT;
+
+const section = document.querySelector(".work");
+const stage = section.querySelector(".work-stage");
+const pagesContainer = section.querySelector(".animation-pages-container");
+
+/* =====================================================================
+   1. Páginas isométricas: primero el "wireframe" de cajas, luego la captura
+   ===================================================================== */
+let projectIndex = 0;
+
+function nextProject() {
+  const project = C.proyectos[projectIndex % C.proyectos.length];
+  projectIndex++;
+  return project;
+}
+
+function buildPage(initial) {
+  const project = nextProject();
+  const page = document.createElement("div");
+  page.className = "animation-parts-page" + (initial ? " initial-load" : "");
+
+  const boxes = [];
+  for (let i = 1; i <= 4; i++) {
+    const box = document.createElement("div");
+    box.className = `box box${i}`;
+    page.appendChild(box);
+    boxes.push(box);
+  }
+
+  const figure = document.createElement("figure");
+  figure.className = "page-shot";
+  const img = document.createElement("img");
+  img.src = project.pagina;
+  img.alt = "";
+  img.decoding = "async";
+  const caption = document.createElement("figcaption");
+  const name = document.createElement("strong");
+  name.textContent = project.nombre;
+  const type = document.createElement("span");
+  type.textContent = project.tipo;
+  caption.append(name, type);
+  figure.append(img, caption);
+  page.appendChild(figure);
+
+  if (!initial) {
+    const heights = randomHeights();
+    const widths = randomWidths();
+    boxes.forEach((box, i) => {
+      box.style.height = heights[i] + "%";
+      box.style.width = widths[i] + "%";
+    });
+  }
+  return page;
+}
+
+function removeFirstItem() {
+  pagesContainer.querySelectorAll(".animation-parts-page.removing").forEach((p) => p.remove());
+  pagesContainer.querySelector(".animation-parts-page")?.classList.add("removing");
+}
+
+function addNewItem() {
+  pagesContainer.appendChild(buildPage(false));
+}
+
+function randomHeights() {
+  // 4 números que suman 90 (igual que tu código)
+  const heights = [];
+  let total = 0;
+  for (let i = 0; i < 4; i++) {
+    let randomHeight = rand10(10, 50);
+    if (total + randomHeight > 90 - i * 10) randomHeight = 10;
+    if (i === 0) randomHeight = rand10(10, 20);
+    if (i === 3) randomHeight = 90 - total;
+    total += randomHeight;
+    heights.push(randomHeight);
+  }
+  return heights;
+}
+
+function randomWidths() {
+  return Array.from({ length: 4 }, () => rand10(50, 90));
+}
+
+function rand10(min, max) {
+  return Math.round((Math.random() * (max - min) + min) / 10) * 10;
+}
+
+for (let i = 0; i < 3; i++) pagesContainer.appendChild(buildPage(true));
+
+if (!reduced) {
+  let timer = null;
+  let started = false;
+  const tick = () => {
+    addNewItem();
+    removeFirstItem();
+  };
+  whenVisible(stage, (visible) => {
+    if (visible && !timer) {
+      if (!started) {
+        started = true;
+        tick();
+      }
+      timer = setInterval(tick, 2500);
+    } else if (!visible && timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  });
+}
+
+/* =====================================================================
+   2. Lista de proyectos
+   ===================================================================== */
+const list = section.querySelector(".work-items");
+C.proyectos.forEach((project) => {
+  const li = document.createElement("li");
+  li.className = "work-item";
+
+  const shot = document.createElement("div");
+  shot.className = "work-item-shot";
+  const img = document.createElement("img");
+  img.src = project.escritorio;
+  img.alt = `Captura de ${project.nombre}`;
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.width = 768;
+  img.height = 432;
+  shot.appendChild(img);
+
+  const body = document.createElement("div");
+  body.className = "work-item-body";
+  const title = document.createElement("h3");
+  title.textContent = project.nombre;
+  const type = document.createElement("p");
+  type.className = "work-item-type";
+  type.textContent = project.tipo;
+  const desc = document.createElement("p");
+  desc.className = "work-item-desc";
+  desc.textContent = project.descripcion;
+  const stack = document.createElement("ul");
+  stack.className = "work-item-stack";
+  stack.setAttribute("aria-label", "Tecnologías");
+  project.stack.forEach((tech) => {
+    const t = document.createElement("li");
+    t.textContent = tech;
+    stack.appendChild(t);
+  });
+  body.append(title, type, desc, stack);
+
+  if (project.url) {
+    const link = document.createElement("a");
+    link.className = "work-item-link";
+    link.href = project.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Ver el código";
+    body.appendChild(link);
+  }
+
+  li.append(shot, body);
+  list.appendChild(li);
+});
+
+/* =====================================================================
+   3. Efecto de tipeo con glitch (tu código, ahora se activa al verse en pantalla)
+   ===================================================================== */
+function applyTypingEffect(header, defaultTypingSpeed = 35) {
+  const isGlitchy = header.hasAttribute("data-glitch-cycles") || header.hasAttribute("data-glitch-chance");
+  const preserveLayout = header.hasAttribute("data-preserve-layout");
+
+  const defaultSymbols = "!<>-_\\/[]{}—=+*^?#_@";
+  const glitchSymbolsStart = header.getAttribute("data-glitch-symbols-start") || defaultSymbols;
+  const glitchSymbolsEnd = header.getAttribute("data-glitch-symbols-end") || defaultSymbols;
+  const glitchSymbolsVariance = parseFloat(header.getAttribute("data-glitch-symbols-variance")) || 1;
+
+  const customGlitchCycles = parseInt(header.getAttribute("data-glitch-cycles"), 10);
+  const customGlitchInterval = parseInt(header.getAttribute("data-glitch-interval"), 10) || 35;
+  const typingSpeed = parseInt(header.getAttribute("data-typing-speed"), 10) || defaultTypingSpeed;
+  const glitchChance = parseFloat(header.getAttribute("data-glitch-chance")) || 0.4;
+
+  const fullText = header.textContent;
+  header.textContent = "";
+  header.removeAttribute("data-typing-pending");
+
+  // Texto para lectores de pantalla
+  const srText = document.createElement("span");
+  srText.className = "visually-hidden";
+  srText.textContent = fullText;
+  header.appendChild(srText);
+
+  if (preserveLayout) {
+    if (window.getComputedStyle(header).position === "static") header.style.position = "relative";
+    const placeholderWrapper = document.createElement("span");
+    placeholderWrapper.setAttribute("aria-hidden", "true");
+    placeholderWrapper.style.visibility = "hidden";
+    placeholderWrapper.style.pointerEvents = "none";
+    placeholderWrapper.textContent = fullText;
+    header.appendChild(placeholderWrapper);
+  }
+
+  const animationWrapper = document.createElement("span");
+  animationWrapper.setAttribute("aria-hidden", "true");
+  if (preserveLayout) {
+    Object.assign(animationWrapper.style, { position: "absolute", top: "0", left: "0", width: "100%", height: "100%" });
+  }
+  header.appendChild(animationWrapper);
+
+  const charSpans = fullText.split("").map((char) => {
+    const span = document.createElement("span");
+    span.textContent = char;
+    span.className = "type-char";
+    animationWrapper.appendChild(span);
+    return span;
+  });
+
+  const caret = document.createElement("span");
+  caret.className = "typing-caret";
+  if (charSpans.length > 0) animationWrapper.insertBefore(caret, charSpans[0]);
+  else animationWrapper.appendChild(caret);
+
+  let i = 0;
+  function typeNext() {
+    if (i < charSpans.length) {
+      const currentSpan = charSpans[i];
+      animationWrapper.insertBefore(caret, currentSpan.nextSibling);
+      currentSpan.classList.add("visible");
+
+      if (isGlitchy && currentSpan.textContent !== " " && Math.random() < glitchChance) {
+        const originalChar = currentSpan.textContent;
+        let glitchCycles = 0;
+        const maxCycles = !isNaN(customGlitchCycles) ? customGlitchCycles : Math.floor(Math.random() * 3) + 2;
+        const glitchInterval = setInterval(() => {
+          const progress = glitchCycles / maxCycles;
+          const activeSymbols = Math.random() * glitchSymbolsVariance < progress ? glitchSymbolsEnd : glitchSymbolsStart;
+          currentSpan.textContent = activeSymbols[Math.floor(Math.random() * activeSymbols.length)];
+          glitchCycles++;
+          if (glitchCycles >= maxCycles) {
+            clearInterval(glitchInterval);
+            currentSpan.textContent = originalChar;
+          }
+        }, customGlitchInterval);
+      }
+      i++;
+      setTimeout(typeNext, typingSpeed);
+    } else {
+      setTimeout(() => caret.remove(), 1200);
+    }
+  }
+  setTimeout(typeNext, typingSpeed);
+}
+
+if (!reduced) {
+  section.querySelectorAll(".typed").forEach((el) => {
+    el.setAttribute("data-typing-pending", "");
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          io.disconnect();
+          applyTypingEffect(el, 35);
+        }
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+  });
+}
+
+whenVisible(stage, (visible) => visible && stage.classList.add("is-inview"));
+
+// Las figuras 3D se atenúan sobre la lista de proyectos para que el texto se lea
+gsap
+  .timeline({
+    scrollTrigger: { trigger: section.querySelector(".work-list"), start: "top 85%", end: "bottom 15%", scrub: true },
+  })
+  .to(section.querySelector(".work-sticky--fx"), { opacity: 0.22, ease: "none", duration: 0.2 })
+  .to(section.querySelector(".work-sticky--fx"), { opacity: 0.22, ease: "none", duration: 0.6 })
+  .to(section.querySelector(".work-sticky--fx"), { opacity: 0.7, ease: "none", duration: 0.2 });
+
+// La sombra sobre las fichas se aclara al llegar al texto final para que se lean
+gsap.to(section.querySelector(".work-shade"), {
+  opacity: 0.15,
+  ease: "none",
+  scrollTrigger: { trigger: section.querySelector(".work-manifest"), start: "top bottom", end: "center center", scrub: true },
+});
+
+/* =====================================================================
+   4. Fondo: fichas que giran (tu código 6, actualizado a Three.js moderno)
+   ===================================================================== */
+const DEG = Math.PI / 180;
+
+async function initTiles() {
+  const canvas = section.querySelector(".tiles-canvas");
+  const THREE = await import("three");
+  await Promise.all([
+    document.fonts.load('500 40px "Geist Mono"'),
+    document.fonts.load('500 40px "PP Neue Montreal"'),
+  ]).catch(() => {});
+
+  const CUBE_SIZE = 100;
+  const GRID = 6;
+  const TOTAL_CUBES = GRID * GRID;
+  const WALL_SIZE = GRID * CUBE_SIZE;
+  const HALF_WALL_SIZE = WALL_SIZE / 2;
+  const TILT_X = -55 * DEG;
+  const TURN_Z = -45 * DEG;
+  const TEXT_STRETCH = 1 / Math.cos(55 * DEG) * 0.85; // compensa la inclinación para que el texto se lea
+  const BG = 0x15171a;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(BG, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(BG, 900, 2600);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 10000);
+  const group = new THREE.Group();
+
+  // Caja (el "hueco" donde giran las fichas)
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0x0c0d10, side: THREE.DoubleSide });
+  const wallGeom = new THREE.PlaneGeometry(WALL_SIZE, WALL_SIZE);
+  const walls = [
+    { p: [0, HALF_WALL_SIZE, -HALF_WALL_SIZE], r: [90, 0, 0] },
+    { p: [HALF_WALL_SIZE, 0, -HALF_WALL_SIZE], r: [0, -90, 0] },
+    { p: [0, -HALF_WALL_SIZE, -HALF_WALL_SIZE], r: [-90, 0, 0] },
+    { p: [-HALF_WALL_SIZE, 0, -HALF_WALL_SIZE], r: [0, 90, 0] },
+    { p: [0, 0, -WALL_SIZE], r: [0, 0, 0] },
+  ];
+  walls.forEach(({ p, r }) => {
+    const wall = new THREE.Mesh(wallGeom, wallMat);
+    wall.position.set(...p);
+    wall.rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG);
+    wall.receiveShadow = true;
+    group.add(wall);
+  });
+
+  // Piso alrededor del hueco
+  const floorMat = new THREE.MeshLambertMaterial({ color: 0x24282e });
+  const BIG = 12000;
+  const strip = (BIG - WALL_SIZE) / 2;
+  [
+    { w: BIG, h: strip, x: 0, y: HALF_WALL_SIZE + strip / 2 },
+    { w: BIG, h: strip, x: 0, y: -HALF_WALL_SIZE - strip / 2 },
+    { w: strip, h: WALL_SIZE, x: HALF_WALL_SIZE + strip / 2, y: 0 },
+    { w: strip, h: WALL_SIZE, x: -HALF_WALL_SIZE - strip / 2, y: 0 },
+  ].forEach(({ w, h, x, y }) => {
+    const tile = new THREE.Mesh(new THREE.PlaneGeometry(w, h), floorMat);
+    tile.position.set(x, y, 0);
+    tile.receiveShadow = true;
+    group.add(tile);
+  });
+
+  // Texturas de cada cara
+  const anisotropy = renderer.capabilities.getMaxAnisotropy();
+  function labelTexture({ text, bg, fg, accent, font, weight, extraRotation, prompt }) {
+    const S = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = S;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(9, 9, S - 18, S - 18);
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    ctx.translate(S / 2, S / 2);
+    ctx.rotate(TURN_Z + extraRotation);
+    ctx.scale(1, TEXT_STRETCH);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = fg;
+
+    // Divide en líneas cortas y ajusta el tamaño para que quepa en la diagonal
+    const words = text.split(" ");
+    const lines = [];
+    words.forEach((word) => {
+      const last = lines[lines.length - 1];
+      if (last && (last + " " + word).length <= 12) lines[lines.length - 1] = last + " " + word;
+      else lines.push(word);
+    });
+    const maxWidth = S * 0.74;
+    let size = 46;
+    const setFont = () => (ctx.font = `${weight} ${size}px ${font}`);
+    setFont();
+    while (size > 14 && Math.max(...lines.map((l) => ctx.measureText(l).width)) > maxWidth) {
+      size -= 2;
+      setFont();
+    }
+    const lineHeight = size * 1.05;
+    const totalHeight = lineHeight * lines.length;
+    if (prompt) {
+      ctx.fillStyle = accent;
+      ctx.font = `500 ${Math.round(size * 0.6)}px "Geist Mono", monospace`;
+      ctx.fillText(prompt, 0, -totalHeight / 2 - size * 0.55);
+      setFont();
+      ctx.fillStyle = fg;
+    }
+    lines.forEach((line, i) => {
+      ctx.fillText(line, 0, -totalHeight / 2 + lineHeight * (i + 0.5));
+    });
+    ctx.restore();
+
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = anisotropy;
+    return texture;
+  }
+
+  const sideMat = new THREE.MeshLambertMaterial({ color: 0x3b7bff });
+  const tileGeom = new THREE.BoxGeometry(CUBE_SIZE - 4, CUBE_SIZE - 4, 4);
+  const tiles = [];
+  const tweens = [];
+  let row = 0;
+  let col = 0;
+
+  for (let i = 0; i < TOTAL_CUBES; i++) {
+    const ficha = C.fichas[i % C.fichas.length];
+    const axis = Math.random() < 0.5 ? "x" : "y";
+    const backExtra = axis === "x" ? Math.PI : 0; // al girar en X la cara trasera queda de cabeza
+
+    const front = new THREE.MeshLambertMaterial({
+      map: labelTexture({ text: ficha.codigo, bg: "#1d2025", fg: "#eceef1", accent: "#3b7bff", font: '"Geist Mono", monospace', weight: 500, extraRotation: 0, prompt: ">" }),
+    });
+    const back = new THREE.MeshLambertMaterial({
+      map: labelTexture({ text: ficha.valor, bg: "#2f6bff", fg: "#ffffff", accent: "#cfe0ff", font: '"PP Neue Montreal", "Helvetica Neue", Arial, sans-serif', weight: 500, extraRotation: backExtra }),
+    });
+    const tile = new THREE.Mesh(tileGeom, [sideMat, sideMat, sideMat, sideMat, front, back]);
+
+    if (i % GRID === 0) {
+      col = 1;
+      row++;
+    } else col++;
+    const x = -((GRID * CUBE_SIZE) / 2 - CUBE_SIZE * col + CUBE_SIZE / 2);
+    const y = -((GRID * CUBE_SIZE) / 2 - CUBE_SIZE * row + CUBE_SIZE / 2);
+    tile.position.set(x, y, 0);
+    tile.castShadow = true;
+    tile.receiveShadow = true;
+    group.add(tile);
+    tiles.push(tile);
+
+    if (!reduced) {
+      const direction = Math.random() < 0.5 ? -Math.PI : Math.PI;
+      tweens.push(
+        gsap.to(tile.rotation, {
+          [axis]: `+=${direction}`,
+          duration: gsap.utils.random(3, 6),
+          ease: "elastic.out(1, 0.3)",
+          delay: gsap.utils.random(0.5, 6),
+          repeat: -1,
+          repeatRefresh: true,
+          repeatDelay: gsap.utils.random(0.5, 2.5),
+          paused: true,
+        })
+      );
+    }
+  }
+
+  // Luces (como el original: una fuerte con sombra y una suave)
+  const light = new THREE.DirectionalLight(0xffffff, 2.7);
+  light.position.set(-WALL_SIZE, -WALL_SIZE, CUBE_SIZE * GRID);
+  light.castShadow = true;
+  light.shadow.mapSize.set(1024, 1024);
+  Object.assign(light.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 10, far: 3000 });
+  light.shadow.bias = -0.0005;
+  const softLight = new THREE.DirectionalLight(0xffffff, 1.9);
+  softLight.position.set(WALL_SIZE, WALL_SIZE, CUBE_SIZE * GRID);
+  group.add(light, light.target, softLight, new THREE.AmbientLight(0xffffff, 0.7));
+
+  group.position.y = 40;
+  group.rotation.set(TILT_X, 0, TURN_Z);
+  scene.add(group);
+
+  function resize() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.set(0, 0, Math.max(800, 1150 / camera.aspect));
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const render = () => renderer.render(scene, camera);
+  render();
+  canvas.classList.add("is-ready");
+
+  whenVisible(section, (visible) => {
+    if (visible) {
+      gsap.ticker.add(render);
+      tweens.forEach((t) => t.resume());
+    } else {
+      gsap.ticker.remove(render);
+      tweens.forEach((t) => t.pause());
+    }
+  });
+}
+
+/* =====================================================================
+   5. Figuras de programación transparentes (tu código 5 con nuevas formas)
+   ===================================================================== */
+async function initGlyphs() {
+  const canvas = section.querySelector(".glyphs-canvas");
+  const THREE = await import("three");
+  const [{ RoomEnvironment }, { FontLoader }, { TextGeometry }, { RoundedBoxGeometry }] = await Promise.all([
+    import("three/addons/environments/RoomEnvironment.js"),
+    import("three/addons/loaders/FontLoader.js"),
+    import("three/addons/geometries/TextGeometry.js"),
+    import("three/addons/geometries/RoundedBoxGeometry.js"),
+  ]);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(1); // las figuras son translúcidas: a 1x se ven igual y cuestan mucho menos
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 100);
+  camera.position.set(0, 0, 5);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.4);
+  dl.position.set(5, 3, 2);
+  scene.add(dl);
+
+  let font = null;
+  try {
+    font = await new FontLoader().loadAsync(
+      "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/droid/droid_sans_mono_regular.typeface.json"
+    );
+  } catch (e) {
+    console.warn("No se pudo cargar la fuente 3D; se usan solo figuras.", e);
+  }
+
+  const palette = [0x3b7bff, 0x8ab4ff, 0xe6eeff, 0x52a3ff, 0xb9c6da];
+  // Material tipo vidrio: reflejos del entorno + transparencia (más liviano que MeshPhysicalMaterial)
+  const glass = (color, opacity = 0.5) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      metalness: 0.2,
+      roughness: 0.08,
+      transparent: true,
+      opacity,
+      envMapIntensity: 1.7,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+  const builders = {
+    text(str, m) {
+      const geo = new TextGeometry(str, {
+        font,
+        size: 0.42,
+        depth: 0.12,
+        curveSegments: 5,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.014,
+        bevelSegments: 2,
+      });
+      geo.center();
+      return new THREE.Mesh(geo, m);
+    },
+    atom(m) {
+      const g = new THREE.Group();
+      const torus = new THREE.TorusGeometry(0.46, 0.03, 12, 72);
+      [0, 60, 120].forEach((a) => {
+        const ring = new THREE.Mesh(torus, m);
+        ring.scale.set(1, 0.36, 1);
+        const holder = new THREE.Group();
+        holder.rotation.z = a * DEG;
+        holder.add(ring);
+        g.add(holder);
+      });
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 16), m));
+      return g;
+    },
+    database(m) {
+      const g = new THREE.Group();
+      const cyl = new THREE.CylinderGeometry(0.32, 0.32, 0.15, 40);
+      [-0.21, 0, 0.21].forEach((y) => {
+        const c = new THREE.Mesh(cyl, m);
+        c.position.y = y;
+        g.add(c);
+      });
+      return g;
+    },
+    phone(m) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.86, 0.07, 4, 0.07), m));
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.68), glass(0xffffff, 0.25));
+      screen.position.z = 0.04;
+      g.add(screen);
+      return g;
+    },
+    cloud(m) {
+      const g = new THREE.Group();
+      [[-0.24, -0.04, 0.2], [0, 0.07, 0.29], [0.26, -0.03, 0.21], [0.05, -0.12, 0.2]].forEach(([x, y, r]) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m);
+        s.position.set(x, y, 0);
+        s.scale.z = 0.6;
+        g.add(s);
+      });
+      return g;
+    },
+    gear(m) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.085, 12, 40), m));
+      const tooth = new THREE.BoxGeometry(0.13, 0.13, 0.13);
+      for (let i = 0; i < 8; i++) {
+        const t = new THREE.Mesh(tooth, m);
+        const a = (i / 8) * Math.PI * 2;
+        t.position.set(Math.cos(a) * 0.39, Math.sin(a) * 0.39, 0);
+        t.rotation.z = a;
+        g.add(t);
+      }
+      return g;
+    },
+    branch(m) {
+      const g = new THREE.Group();
+      const dot = new THREE.SphereGeometry(0.085, 20, 14);
+      [[-0.2, -0.38], [-0.2, 0.38], [0.22, 0.12]].forEach(([x, y]) => {
+        const d = new THREE.Mesh(dot, m);
+        d.position.set(x, y, 0);
+        g.add(d);
+      });
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.76, 12), m);
+      trunk.position.x = -0.2;
+      g.add(trunk);
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(-0.2, -0.2, 0),
+        new THREE.Vector3(0.22, -0.15, 0),
+        new THREE.Vector3(0.22, 0.12, 0)
+      );
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.03, 10), m));
+      return g;
+    },
+    terminal(m) {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.66, 0.06, 4, 0.06), m));
+      if (font) {
+        const prompt = builders.text(">_", glass(0xffffff, 0.7));
+        prompt.scale.setScalar(0.6);
+        prompt.position.set(-0.12, -0.02, 0.07);
+        g.add(prompt);
+      }
+      return g;
+    },
+    cube(m) {
+      return new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6, 0.6, 0.6)),
+        new THREE.LineBasicMaterial({ color: m.color, transparent: true, opacity: 0.75 })
+      );
+    },
+    wifi(m) {
+      const g = new THREE.Group();
+      [0.16, 0.31, 0.46].forEach((r) => {
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 10, 40, Math.PI / 2), m);
+        arc.rotation.z = Math.PI / 4;
+        g.add(arc);
+      });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), m);
+      g.add(dot);
+      g.position.y = -0.2;
+      const holder = new THREE.Group();
+      holder.add(g);
+      return holder;
+    },
+  };
+
+  const textGlyphs = ["</>", "{ }", "=>", "( )", "[ ]", "#", ";", "&&", "$_", "01", "//", "!=", "fn", "npm", "API", "git"];
+  const iconGlyphs = ["atom", "database", "phone", "cloud", "gear", "branch", "terminal", "cube", "wifi"];
+  const recipe = [];
+  const total = 28;
+  for (let i = 0; i < total; i++) {
+    if (font && i % 2 === 0) recipe.push({ kind: "text", value: textGlyphs[(i / 2) % textGlyphs.length] });
+    else recipe.push({ kind: iconGlyphs[i % iconGlyphs.length] });
+  }
+
+  const meshes = recipe.map((r, i) => {
+    const m = glass(palette[i % palette.length]);
+    const obj = r.kind === "text" ? builders.text(r.value, m) : builders[r.kind](m);
+    obj.userData = {
+      isText: r.kind === "text",
+      rotationSpeed: Math.random() * 0.01 + 0.004,
+      phase: Math.random() * Math.PI * 2,
+      baseScale: 0.75 + Math.random() * 0.35,
+    };
+    obj.position.set(0, 13 * (Math.random() * 2 - 1), 4 * (Math.random() * 2 - 1) - 1.2);
+    obj.rotation.y = Math.PI * Math.random();
+    scene.add(obj);
+    return obj;
+  });
+
+  function spreadX() {
+    const halfWidth = Math.tan(22.5 * DEG) * 5 * camera.aspect;
+    meshes.forEach((obj, i) => {
+      // reparte de lado a lado, alternando izquierda y derecha
+      const side = i % 2 === 0 ? -1 : 1;
+      obj.position.x = side * (0.25 + Math.random() * 0.75) * halfWidth * 0.95;
+    });
+  }
+
+  function resize() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    spreadX();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Progreso del scroll dentro de la sección (mueve la cámara de arriba abajo)
+  const progress = ScrollTrigger.create({ trigger: section, start: "top bottom", end: "bottom top" });
+  let pointerX = 0;
+  window.addEventListener("pointermove", (e) => {
+    pointerX = e.clientX / window.innerWidth - 0.5;
+  });
+
+  const clock = new THREE.Clock();
+  const settings = { cameraRange: 10, scalePeriod: 8, amplitude: 0.06 };
+
+  function update() {
+    const time = clock.getElapsedTime();
+    const pulse = 1 + settings.amplitude * Math.sin((Math.PI * 2 * time) / settings.scalePeriod);
+    meshes.forEach((obj) => {
+      const d = obj.userData;
+      obj.scale.setScalar(d.baseScale * pulse);
+      if (reduced) return;
+      if (d.isText) {
+        obj.rotation.y = Math.sin(time * 0.6 + d.phase) * 0.55;
+        obj.rotation.x = Math.sin(time * 0.4 + d.phase) * 0.2;
+      } else {
+        obj.rotation.x += d.rotationSpeed;
+        obj.rotation.y += d.rotationSpeed * 0.6;
+      }
+    });
+    const p = progress.progress;
+    camera.position.y = gsap.utils.mapRange(0, 1, settings.cameraRange, -settings.cameraRange, p);
+    camera.position.x += (pointerX * 0.6 - camera.position.x) * 0.05;
+    camera.lookAt(camera.position.x * 0.5, camera.position.y, 0);
+    renderer.render(scene, camera);
+  }
+
+  update();
+  canvas.classList.add("is-ready");
+  whenVisible(section, (visible) => (visible ? gsap.ticker.add(update) : gsap.ticker.remove(update)));
+}
+
+// Prepara el 3D en un momento libre después de cargar (mientras se ve la intro),
+// o antes si la persona llega rápido a la sección. Así no hay tirones al hacer scroll.
+let started3D = false;
+function start3D() {
+  if (started3D) return;
+  started3D = true;
+  initTiles().catch((e) => console.error("Fondo de fichas:", e));
+  initGlyphs().catch((e) => console.error("Figuras 3D:", e));
+}
+window.addEventListener("load", () => {
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(start3D, { timeout: 4000 });
+});
+whenVisible(section, (visible) => visible && start3D(), "1500px");
+
+</script>
+  <script type="module">
+/* ===== js/donde-sea.js ===== */
+/*
+ * "Programo donde sea": solo las cards flotantes del hyper scroll 3D,
+ * ahora dentro de su propia sección y con capturas de sitios web hechos.
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const { reduced, lenis, whenVisible } = window.WSA;
+const C = window.WSA_CONTENT.dondeSea;
+const SITIOS = C.sitios;
+
+const section = document.querySelector(".anywhere");
+const world3D = section.querySelector(".world-3d");
+const countNow = section.querySelector(".anywhere-count-now");
+const srList = section.querySelector(".anywhere-list");
+
+const Z_GAP = 800;
+// Una frase cada dos cards: frase, card, card, frase, card, card…
+const ITEM_COUNT = SITIOS.length + Math.ceil(SITIOS.length / 2);
+
+// Lista accesible con los sitios (las cards 3D son decorativas para lectores de pantalla)
+SITIOS.forEach((s) => {
+  const li = document.createElement("li");
+  li.textContent = `${s.nombre} (${s.tipo}): ${s.texto}`;
+  srList.appendChild(li);
+});
+
+function buildCard(site, number) {
+  const card = document.createElement("div");
+  card.className = "card-3d";
+  card.setAttribute("aria-hidden", "true");
+
+  const media = document.createElement("div");
+  media.className = "card-image";
+  if (site.img) {
+    const img = document.createElement("img");
+    img.dataset.src = site.img;
+    img.alt = "";
+    img.decoding = "async";
+    img.width = 960;
+    img.height = 470;
+    media.appendChild(img);
+  } else {
+    media.classList.add("card-image--pendiente");
+    const note = document.createElement("span");
+    note.textContent = "captura en camino";
+    media.append(note);
+  }
+
+  const tag = document.createElement("span");
+  tag.className = "card-tag";
+  tag.textContent = `${String(number).padStart(2, "0")} · ${site.tipo}`;
+
+  const title = document.createElement("h3");
+  title.className = "card-title";
+  title.textContent = site.nombre;
+
+  const desc = document.createElement("p");
+  desc.className = "card-desc";
+  desc.textContent = site.texto;
+
+  const tech = document.createElement("div");
+  tech.className = "card-tech";
+  site.etiquetas.forEach((t) => {
+    const badge = document.createElement("span");
+    badge.className = "tech-badge";
+    badge.textContent = t;
+    tech.appendChild(badge);
+  });
+
+  card.append(media, tag, title, desc, tech);
+  return card;
+}
+
+let items3D = [];
+
+function initHyper3D() {
+  world3D.innerHTML = "";
+  items3D = [];
+  let cardIndex = 0;
+  const radius = Math.min(window.innerWidth * 0.6, 900);
+
+  for (let i = 0; i < ITEM_COUNT; i++) {
+    const isText = i % 3 === 0;
+    const el = document.createElement("div");
+    el.className = "item-3d";
+    let site = null;
+
+    if (isText) {
+      const textEl = document.createElement("div");
+      textEl.className = "text-3d";
+      textEl.textContent = C.frases[(i / 3) % C.frases.length];
+      textEl.setAttribute("aria-hidden", "true");
+      el.appendChild(textEl);
+    } else {
+      const index = cardIndex % SITIOS.length;
+      site = SITIOS[index];
+      el.appendChild(buildCard(site, index + 1));
+      cardIndex++;
+    }
+
+    // Las cards se alternan a izquierda y derecha para no tapar el centro
+    const angle = (i / ITEM_COUNT) * Math.PI * 2;
+    const side = cardIndex % 2 === 0 ? 1 : -1;
+    const x = isText ? 0 : side * radius * (0.45 + Math.random() * 0.25);
+    const y = isText ? 0 : Math.sin(angle) * radius * 0.18 + (Math.random() - 0.5) * 120;
+    const rotZ = isText ? 0 : (Math.random() - 0.5) * 24;
+
+    world3D.appendChild(el);
+    items3D.push({ el, x, y, rotZ, baseZ: -i * Z_GAP - 400 - Math.random() * 200, site, lastAlpha: -1 });
+  }
+}
+
+function loadImages() {
+  section.querySelectorAll("img[data-src]").forEach((img) => {
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+  });
+}
+
+initHyper3D();
+
+// Carga las capturas cuando la sección se acerca
+whenVisible(section, (visible) => visible && loadImages(), "1200px");
+
+const trigger = ScrollTrigger.create({ trigger: section, start: "top top", end: "bottom bottom" });
+const TRAVEL = ITEM_COUNT * Z_GAP + 1200;
+
+let mouseX = 0;
+let mouseY = 0;
+section.addEventListener("pointermove", (e) => {
+  mouseX = e.clientX / window.innerWidth - 0.5;
+  mouseY = e.clientY / window.innerHeight - 0.5;
+});
+
+let tiltX = 0;
+let tiltY = 0;
+let lastSite = null;
+
+function updateHyper3D() {
+  const velocity = lenis ? lenis.velocity : 0;
+  tiltX += (velocity * 0.05 + mouseY * 6 - tiltX) * 0.08;
+  tiltY += (velocity * 0.03 + mouseX * 8 - tiltY) * 0.08;
+  world3D.style.transform = `translate(-50%, -50%) rotateX(${-tiltX}deg) rotateY(${tiltY}deg)`;
+
+  const currentDist = trigger.progress * TRAVEL;
+  const now = performance.now();
+  let closest = null;
+  let closestZ = -Infinity;
+
+  items3D.forEach((item) => {
+    const z = item.baseZ + currentDist;
+
+    let alpha = 1;
+    const farDistance = -3000;
+    const nearDistance = 700;
+    if (z < farDistance) alpha = 0;
+    else if (z < farDistance + 1500) alpha = (z - farDistance) / 1500;
+    else if (z > nearDistance) alpha = 1 - (z - nearDistance) / 500;
+    alpha = Math.round(Math.max(0, Math.min(1, alpha)) * 100) / 100;
+
+    // Solo toca el DOM cuando algo cambió
+    if (alpha !== item.lastAlpha) {
+      item.el.style.opacity = alpha;
+      if ((alpha > 0) !== (item.lastAlpha > 0)) item.el.style.visibility = alpha > 0 ? "visible" : "hidden";
+      item.el.style.pointerEvents = alpha > 0.6 ? "auto" : "none";
+      item.lastAlpha = alpha;
+    }
+
+    if (alpha > 0) {
+      const floatRot = reduced ? 0 : Math.sin(now * 0.001 + item.baseZ) * 4;
+      const floatY = reduced ? 0 : Math.sin(now * 0.002 + item.baseZ) * 16;
+      item.el.style.transform = `translate3d(${item.x}px, ${item.y + floatY}px, ${z}px) rotateZ(${item.rotZ + floatRot}deg)`;
+    }
+
+    if (item.site && z < nearDistance && z > closestZ) {
+      closestZ = z;
+      closest = item.site;
+    }
+  });
+
+  if (closest && closest !== lastSite) {
+    lastSite = closest;
+    countNow.textContent = `${SITIOS.indexOf(closest) + 1} de ${SITIOS.length}: ${closest.nombre}`;
+  }
+}
+
+updateHyper3D();
+whenVisible(section, (visible) => (visible ? gsap.ticker.add(updateHyper3D) : gsap.ticker.remove(updateHyper3D)));
+
+let resizeTimer;
+let lastWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  // En celulares la barra del navegador cambia el alto: solo se rehace si cambia el ancho
+  if (window.innerWidth === lastWidth) return;
+  lastWidth = window.innerWidth;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    initHyper3D();
+    loadImages();
+    updateHyper3D();
+  }, 200);
+});
+
+</script>
+  <script type="module">
+/* ===== js/spotlight.js ===== */
+/*
+ * Spotlight (tu código): la tira de imágenes sigue al cursor y el texto
+ * se levanta a su paso. En pantallas táctiles la tira baja con el scroll.
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+const { reduced, whenVisible } = window.WSA;
+
+const spotlightSection = document.querySelector(".spotlight");
+const marqueeStrip = spotlightSection.querySelector(".spotlight-marquee");
+const marqueeTrack = spotlightSection.querySelector(".spotlight-marquee-track");
+
+const config = {
+  marqueeScrollSpeed: 100,
+  stripFollowEase: 0.05,
+  stripEdgeInset: 215, // un poco más abajo que el original para dejar libre la barra fija y los enlaces
+  contentRiseRate: 0.85,
+  risenTopGap: 100,
+  liftHeadStart: 125,
+  wakeStrength: 2.5,
+  wakeReach: 125,
+  lineSettleEase: 0.09,
+};
+
+let stripBaseTop = 0;
+let stripHeight = 0;
+let sectionHeight = 0;
+let stripRestCenterY = 0;
+let contentTopAtRest = 0;
+let stripTargetY = 0;
+let stripCurrentY = 0;
+let stripPrevY = 0;
+let hasPointerMoved = false;
+let textLines = [];
+
+function measureGeometry() {
+  sectionHeight = spotlightSection.getBoundingClientRect().height;
+  stripBaseTop = marqueeStrip.offsetTop;
+  stripHeight = marqueeStrip.offsetHeight;
+  stripRestCenterY = config.stripEdgeInset;
+  let blockTop = Infinity;
+  textLines.forEach((line) => {
+    let y = 0;
+    let node = line.el;
+    while (node && node !== spotlightSection) {
+      y += node.offsetTop;
+      node = node.offsetParent;
+    }
+    line.restCenterY = y + line.el.offsetHeight / 2;
+    blockTop = Math.min(blockTop, line.restCenterY - line.el.offsetHeight / 2);
+  });
+  contentTopAtRest = isFinite(blockTop) ? blockTop : sectionHeight * 0.4;
+  if (!hasPointerMoved) {
+    const restY = config.stripEdgeInset - stripBaseTop - stripHeight / 2;
+    stripTargetY = restY;
+    stripCurrentY = restY;
+    stripPrevY = restY;
+  }
+}
+
+function start() {
+  // Marquee infinito
+  const sourceItems = Array.from(marqueeTrack.children);
+  const oneSetWidth = sourceItems.reduce((sum, item) => sum + item.offsetWidth, 0);
+  const setsNeeded = Math.ceil(window.innerWidth / oneSetWidth) + 1;
+  for (let copy = 0; copy < setsNeeded; copy++) {
+    sourceItems.forEach((item) => marqueeTrack.appendChild(item.cloneNode(true)));
+  }
+  const marquee = gsap.to(marqueeTrack, {
+    x: `-=${oneSetWidth}`,
+    duration: oneSetWidth / config.marqueeScrollSpeed,
+    ease: "none",
+    repeat: -1,
+    paused: true,
+    modifiers: { x: (x) => `${gsap.utils.wrap(-oneSetWidth, 0, parseFloat(x))}px` },
+  });
+
+  const splitTargets = gsap.utils.toArray(
+    ".spotlight-content-wrapper .spotlight-title, .spotlight-content-wrapper h3, .spotlight-copy p"
+  );
+  splitTargets.forEach((element) => {
+    SplitText.create(element, {
+      type: "lines",
+      linesClass: "line",
+      autoSplit: true,
+      onSplit(instance) {
+        textLines = textLines.filter((line) => line.source !== element);
+        instance.lines.forEach((lineEl) => {
+          textLines.push({ el: lineEl, restCenterY: 0, currentY: 0, source: element });
+        });
+        measureGeometry();
+      },
+    });
+  });
+
+  window.addEventListener("resize", measureGeometry);
+  measureGeometry();
+
+  function setTargetFromY(cursorY) {
+    const wantedY = cursorY - stripBaseTop - stripHeight / 2;
+    const highestY = config.stripEdgeInset - stripBaseTop - stripHeight / 2;
+    const lowestY = sectionHeight - config.stripEdgeInset - stripBaseTop - stripHeight / 2;
+    stripTargetY = gsap.utils.clamp(highestY, lowestY, wantedY);
+  }
+
+  spotlightSection.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hasPointerMoved = true;
+    const bounds = spotlightSection.getBoundingClientRect();
+    setTargetFromY(event.clientY - bounds.top);
+  });
+
+  // En celulares y tablets: la tira acompaña el scroll
+  if (window.matchMedia("(hover: none)").matches) {
+    ScrollTrigger.create({
+      trigger: spotlightSection,
+      start: "top 60%",
+      end: "bottom bottom",
+      onUpdate: (self) => {
+        hasPointerMoved = true;
+        const top = config.stripEdgeInset;
+        const bottom = sectionHeight - config.stripEdgeInset;
+        setTargetFromY(top + (bottom - top) * self.progress);
+      },
+    });
+  }
+
+  function tick() {
+    stripCurrentY += (stripTargetY - stripCurrentY) * config.stripFollowEase;
+    gsap.set(marqueeStrip, { y: stripCurrentY });
+    const stripCenterY = stripBaseTop + stripCurrentY + stripHeight / 2;
+    const stripVelocityY = stripCurrentY - stripPrevY;
+    stripPrevY = stripCurrentY;
+    const descentBelowRest = Math.max(0, stripCenterY - stripRestCenterY);
+    const maxRise = Math.max(0, contentTopAtRest - config.risenTopGap);
+    const contentRise = -Math.min(descentBelowRest * config.contentRiseRate, maxRise);
+    textLines.forEach((line) => {
+      const gapToStrip = line.restCenterY - stripCenterY;
+      const reachedLine = stripCenterY + config.liftHeadStart >= line.restCenterY;
+      const wakeInfluence = Math.exp(-(gapToStrip * gapToStrip) / (2 * config.wakeReach * config.wakeReach));
+      const wakeOffset = stripVelocityY * wakeInfluence * config.wakeStrength;
+      const lineTarget = (reachedLine ? contentRise : 0) + wakeOffset;
+      line.currentY += (lineTarget - line.currentY) * config.lineSettleEase;
+      gsap.set(line.el, { y: line.currentY });
+    });
+  }
+
+  whenVisible(spotlightSection, (visible) => {
+    if (visible) {
+      measureGeometry();
+      if (!reduced) marquee.resume();
+      gsap.ticker.add(tick);
+    } else {
+      marquee.pause();
+      gsap.ticker.remove(tick);
+    }
+  });
+}
+
+// Espera las fuentes para medir bien las líneas (los ítems del marquee tienen ancho fijo)
+document.fonts.ready.then(start);
+
+</script>
+  <script type="module">
+/* ===== js/footer.js ===== */
+/*
+ * Footer: el anillo azul (tu código) se dibuja cuando el footer entra en pantalla,
+ * y después de 5,5 s empieza a girar lento. Los íconos tipo app entran a la vez.
+ */
+const { reduced } = window.WSA;
+
+const footer = document.querySelector(".site-footer");
+const ring = footer.querySelector(".ring");
+
+const io = new IntersectionObserver(
+  (entries) => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    footer.classList.add("loading-done");
+    if (!reduced) setTimeout(() => ring.classList.add("spin"), 5500);
+  },
+  { threshold: 0.35 }
+);
+io.observe(footer);
+
+</script>
+</body>
+</html>

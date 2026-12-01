@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Systems Agency | Sitios web, software y apps móviles</title>
+  <meta name="description" content="Web Systems Agency diseña y programa sitios web, software a medida y apps móviles. Agencia y portafolio de Alejandro Reyes.">
+  <meta name="theme-color" content="#0f1114">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Web Systems Agency">
+  <meta property="og:description" content="Sitios web, software a medida y apps móviles.">
+  <meta property="og:image" content="assets/img/proyectos/jeniffer-photography-escritorio.webp">
+  <link rel="icon" href="assets/img/marca/logo.svg" type="image/svg+xml">
+  <!-- Dirección de la API del backend (vacío = el mismo dominio del sitio) -->
+  <meta name="wsa-api" content="">
+
+  <!-- Conexiones tempranas a los CDN para que el sitio cargue más rápido -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0">
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0/ScrollTrigger">
+  <link rel="modulepreload" href="https://esm.sh/gsap@3.13.0/SplitText">
+  <link rel="modulepreload" href="https://esm.sh/lenis@1.3.4">
+  <link rel="preload" as="image" href="assets/img/intro/avion-ventana.webp" fetchpriority="high">
+
+  <!-- Fuentes -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/pp-neue-montreal">
+
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Librerías: GSAP (ScrollTrigger + SplitText), Lenis y Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://esm.sh/gsap@3.13.0",
+      "gsap/ScrollTrigger": "https://esm.sh/gsap@3.13.0/ScrollTrigger",
+      "gsap/SplitText": "https://esm.sh/gsap@3.13.0/SplitText",
+      "lenis": "https://esm.sh/lenis@1.3.4",
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="js/contenido.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#proyectos">Saltar al contenido</a>
+
+  <!-- Logo y menú fijos -->
+  <a class="site-logo" href="#inicio" aria-label="Web Systems Agency, ir al inicio">
+    <!-- Guarda tu logo como assets/img/marca/logo.webp; mientras tanto se usa logo.svg -->
+    <img src="assets/img/marca/logo.webp" data-fallback="assets/img/marca/logo.svg" alt="" width="44" height="44">
+  </a>
+  <header class="site-bar">
+    <span class="site-wordmark">Web Systems Agency</span>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#donde-sea">Donde sea</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <div class="site-strip" aria-hidden="true">
+    <p>© 2026 Web Systems Agency</p>
+    <p>Web, software y apps móviles</p>
+  </div>
+
+  <main>
+    <!-- ============ HERO: zoom por la ventana del avión + slit reveal ============ -->
+    <section class="hero" id="inicio" aria-label="Presentación">
+      <div class="hero-fg-content">
+        <div class="hero-fg-img">
+          <!-- Guarda tu foto en el escritorio como assets/img/hero/escritorio.webp -->
+          <img src="assets/img/hero/escritorio.webp" data-fallback="assets/img/donde-sea/restaurante.webp" alt="Alejandro Reyes programando en su escritorio" decoding="async">
+        </div>
+        <div class="hero-fg-header">
+          <h2 class="hero-brand">Web Systems Agency</h2>
+        </div>
+        <div class="hero-fg-overlay-dark"></div>
+        <div class="hero-fg-overlay"></div>
+      </div>
+
+      <div class="hero-bg-content">
+        <div class="hero-bg-content-col">
+          <div class="hero-bg-content-copy">
+            <h3>Web</h3>
+            <p>Sitios y sistemas web a medida: rápidos, seguros y fáciles de administrar. Nada de plantillas recicladas.</p>
+          </div>
+        </div>
+        <div class="hero-bg-content-col">
+          <div class="hero-bg-content-copy">
+            <h3>Apps</h3>
+            <p>Apps móviles para iOS y Android y software que automatiza lo que hoy tu equipo hace a mano.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-outro-content">
+        <div class="hero-outro-img">
+          <img src="assets/img/donde-sea/avion.webp" alt="" width="848" height="1264">
+        </div>
+        <div class="hero-outro-img">
+          <img src="assets/img/donde-sea/moto.webp" alt="" width="896" height="1200">
+        </div>
+        <div class="hero-outro-header">
+          <h3>Programo donde sea para que tu proyecto llegue a tiempo.</h3>
+        </div>
+      </div>
+
+      <!-- Intro: la imagen hace zoom y deja ver el hero de atrás; el título se va con ella -->
+      <div class="image-container intro">
+        <!-- Fondo ya desenfocado (imagen diminuta): no le cuesta nada al navegador al hacer scroll -->
+        <div class="intro-backdrop" aria-hidden="true"></div>
+        <div class="intro-frame" aria-hidden="true">
+          <!-- data-focus-x / data-focus-y: punto de la imagen hacia donde entra el zoom (0 a 1) -->
+          <img class="intro-img" src="assets/img/intro/avion-ventana.webp" alt="" width="848" height="1264" data-focus-x="0.47" data-focus-y="0.44" fetchpriority="high">
+        </div>
+        <h1 class="intro-title" lang="en">We create the systems of the future</h1>
+        <p class="intro-cue" aria-hidden="true">Desliza para despegar</p>
+      </div>
+    </section>
+
+    <section class="about" aria-label="Sobre la agencia">
+      <h3>Diseño, programo y publico tu sitio, tu sistema o tu app. Hablas directo con quien escribe el código.</h3>
+    </section>
+
+    <!-- ============ PROYECTOS: páginas iso + tipeo + figuras 3D + fichas que giran ============ -->
+    <section class="work" id="proyectos" aria-labelledby="work-title">
+      <div class="work-sticky work-sticky--bg" aria-hidden="true">
+        <canvas class="tiles-canvas"></canvas>
+        <div class="work-shade"></div>
+      </div>
+      <div class="work-sticky work-sticky--fx" aria-hidden="true">
+        <canvas class="glyphs-canvas"></canvas>
+      </div>
+
+      <div class="hero-container work-stage">
+        <div class="animation-container" aria-hidden="true">
+          <div class="animation-pages-container"></div>
+        </div>
+        <div class="course-title-container">
+          <div class="course-title">
+            <h2 id="work-title" class="typed" data-preserve-layout data-glitch-cycles="10" data-glitch-interval="70" data-glitch-chance="1" data-glitch-symbols-start="■▇▆▅▄▃▁▉▊▌▍▎▏">Lo que he desarrollado</h2>
+            <p class="typed work-sub" data-glitch-cycles="24" data-glitch-cycle-variance=".4" data-glitch-chance=".9" data-glitch-interval="40" data-typing-speed="14" data-glitch-symbols-start="-" data-glitch-symbols-end="0123456789" data-glitch-symbols-variance=".5">Sitios web, sistemas y herramientas que diseñé y programé de principio a fin.</p>
+            <a class="btn-header-enroll fade-up" href="#contacto">Cotizar mi proyecto</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-list">
+        <ol class="work-items"></ol>
+      </div>
+
+      <div class="work-manifest">
+        <h3 class="typed" data-preserve-layout data-glitch-cycles="8" data-glitch-interval="60" data-glitch-chance=".8">Dos caras de cada proyecto</h3>
+        <p>Cada ficha que gira tiene la tecnología de un lado y lo que ganas con ella del otro.</p>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAMO DONDE SEA: cards flotantes en 3D ============ -->
+    <section class="anywhere" id="donde-sea" aria-labelledby="anywhere-title">
+      <div class="anywhere-sticky">
+        <div class="viewport-3d">
+          <div class="world-3d"></div>
+        </div>
+        <div class="depth-overlay"></div>
+        <div class="noise-overlay"></div>
+        <div class="anywhere-head">
+          <h2 id="anywhere-title">Programo donde sea</h2>
+          <p>Restaurante, moto, playa o avión: cambia el lugar, no la entrega. Estos son algunos de los sitios que he hecho.</p>
+        </div>
+        <p class="anywhere-count" aria-live="polite"><span class="anywhere-count-now"></span></p>
+        <ul class="sr-only anywhere-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ SPOTLIGHT: contacto antes del footer ============ -->
+    <section class="spotlight" id="contacto" aria-labelledby="spotlight-title">
+      <div class="spotlight-nav">
+        <p><a href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">@websystemsagency</a></p>
+        <p>
+          <a href="https://wa.me/50576287760" target="_blank" rel="noopener">WhatsApp</a>,
+          <a href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Instagram</a>,
+          <a href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Facebook</a>
+        </p>
+      </div>
+
+      <div class="spotlight-marquee" aria-hidden="true">
+        <div class="spotlight-marquee-track">
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/jeniffer-photography-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/cruz-renovations-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/donde-sea/restaurante.webp" alt="" width="800" height="600" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/huevos-habibi-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/aftermath-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+          <div class="spotlight-marquee-item"><img src="assets/img/proyectos/web-performance-autopsy-escritorio.webp" alt="" width="768" height="432" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+
+      <div class="spotlight-content-wrapper">
+        <h2 id="spotlight-title" class="spotlight-title">Web Systems Agency</h2>
+        <h3>Hacemos lo que otros intentan copiar</h3>
+        <div class="spotlight-copy">
+          <p>Web Systems Agency diseña y programa sitios web, sistemas y apps móviles para negocios que necesitan algo que funcione de verdad, no solo que se vea bien.</p>
+          <p>Cada proyecto se construye a mano, se prueba antes de publicarse y se entrega con su código y su documentación. Escríbenos y cuéntanos tu idea.</p>
+        </div>
+        <div class="spotlight-ctas">
+          <a class="spotlight-cta spotlight-cta--wa" href="https://wa.me/50576287760?text=Hola%2C%20quiero%20cotizar%20un%20proyecto%20con%20Web%20Systems%20Agency." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="spotlight-cta" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener">Escribir por Instagram</a>
+          <a class="spotlight-cta" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener">Escribir por Facebook</a>
+        </div>
+      </div>
+
+      <div class="spotlight-footer">
+        <p>Web Systems Agency es la agencia y el portafolio de Alejandro Reyes, desarrollador web, de software y de aplicaciones móviles. Cada sitio, sistema y app se piensa para el negocio que lo usa, se programa con código propio y se acompaña después de publicarse.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER: anillo azul + íconos tipo app + olas azules ============ -->
+  <footer class="site-footer">
+    <!-- Olas azules (solo la parte ondulante de tu código, en pequeño y detrás del contenido) -->
+    <div class="footer-waves" aria-hidden="true">
+      <div class="wave"></div>
+      <div class="wave wave-2"></div>
+      <div class="wave wave-3"></div>
+    </div>
+    <div class="footer-top">
+      <div class="hero-visual" aria-hidden="true">
+        <svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg" class="ring">
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-1" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-2" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-3" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-4" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-5" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-6" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-7" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-8" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-9" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-10" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-11" />
+          <ellipse cx="228" cy="228" rx="185" ry="135" class="ellipse e-12" />
+        </svg>
+        <div class="hero__center">
+          <div class="hero__center__appicon-left"></div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M7.5036 2.46533V6.49634L11.5346 6.49634V7.50409L7.5036 7.50409L7.5036 11.5351H6.49585L6.49585 7.50409H2.46484V6.49634H6.49585V2.46533H7.5036Z" class="hero__center__plus"/>
+          </svg>
+          <div class="hero__center__appicon-right"></div>
+        </div>
+      </div>
+
+      <div class="footer-info">
+        <p class="footer-brand">Web Systems Agency</p>
+        <p class="footer-lead">Tu idea más mi código. Sitios web, software y apps móviles.</p>
+        <nav class="footer-nav" aria-label="Pie de página">
+          <a href="#inicio">Inicio</a>
+          <a href="#proyectos">Proyectos</a>
+          <a href="#donde-sea">Donde sea</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </div>
+    </div>
+
+    <ul class="footer-icons" aria-label="Redes sociales">
+      <li>
+        <a class="footer-appicon" href="https://www.facebook.com/profile.php?id=61596093020923" target="_blank" rel="noopener" aria-label="Facebook de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.instagram.com/websystemsagency/" target="_blank" rel="noopener" aria-label="Instagram de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <defs><radialGradient id="ig-g" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs>
+            <path fill="url(#ig-g)" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.88 5.88 0 0 0-2.13 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.13-1.38 5.88 5.88 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.13A5.88 5.88 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://github.com/AleReyes77" target="_blank" rel="noopener" aria-label="GitHub de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://codepen.io/jmoubwkz-the-lessful" target="_blank" rel="noopener" aria-label="CodePen de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111111" d="M18.144 13.067v-2.134L16.55 12zm1.276 1.194a.628.628 0 01-.006.083l-.005.028-.011.053-.01.031c-.005.016-.01.031-.017.047l-.014.03a.78.78 0 01-.021.043l-.019.03a.57.57 0 01-.08.1l-.026.025a.602.602 0 01-.036.03l-.029.022-.01.008-6.782 4.522a.637.637 0 01-.708 0L4.864 14.79l-.01-.008a.599.599 0 01-.065-.052l-.026-.025-.032-.034-.021-.028a.588.588 0 01-.067-.11l-.014-.031a.644.644 0 01-.017-.047l-.01-.03c-.004-.018-.008-.036-.01-.054l-.006-.028a.628.628 0 01-.006-.083V9.739c0-.028.002-.055.006-.083l.005-.027.011-.054.01-.03a.574.574 0 01.12-.217l.031-.034.026-.025a.62.62 0 01.065-.052l.01-.008 6.782-4.521a.638.638 0 01.708 0l6.782 4.521.01.008.03.022.035.03c.01.008.017.016.026.025a.545.545 0 01.08.1l.019.03a.633.633 0 01.021.043l.014.03c.007.016.012.032.017.047l.01.031c.004.018.008.036.01.054l.006.027a.619.619 0 01.006.083zM12 0C5.373 0 0 5.372 0 12 0 18.627 5.373 24 12 24c6.628 0 12-5.372 12-12 0-6.627-5.372-12-12-12m0 10.492L9.745 12 12 13.51 14.255 12zm.638 4.124v2.975l4.996-3.33-2.232-1.493zm-6.272-.356l4.996 3.33v-2.974l-2.764-1.849zm11.268-4.52l-4.996-3.33v2.974l2.764 1.85zm-6.272-.356V6.41L6.366 9.74l2.232 1.493zm-5.506 1.549v2.134L7.45 12Z"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://www.sololearn.com/es/profile/10078508" target="_blank" rel="noopener" aria-label="Perfil de Sololearn de Alejandro Reyes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#149EF2" d="M18.621 16.084a8.483 8.483 0 0 1-2.922 6.427c-.603.53-.19 1.522.613 1.442a9.039 9.039 0 0 0 1.587-.3 8.32 8.32 0 0 0 5.787-5.887 8.555 8.555 0 0 0-8.258-10.832 9.012 9.012 0 0 0-1.045.06c-.794.1-.995 1.161-.29 1.542 2.701 1.452 4.53 4.285 4.53 7.548zM7.906 18.597a8.538 8.538 0 0 1-6.45-2.913c-.532-.6-1.527-.19-1.446.61a8.943 8.943 0 0 0 .3 1.582c.794 2.823 3.064 5.026 5.907 5.766 5.727 1.492 10.87-2.773 10.87-8.229 0-.35-.02-.7-.06-1.04-.1-.792-1.165-.992-1.547-.29a8.597 8.597 0 0 1-7.574 4.514zM5.382 7.916a8.483 8.483 0 0 1 2.924-6.427c.603-.531.19-1.522-.613-1.442a9.93 9.93 0 0 0-1.598.29A8.339 8.339 0 0 0 .31 6.224a8.555 8.555 0 0 0 8.258 10.832c.352 0 .704-.02 1.045-.06.794-.1.995-1.162.29-1.542a8.54 8.541 0 0 1-4.52-7.538zm10.72-2.513a8.538 8.538 0 0 1 6.45 2.913c.53.6 1.526.19 1.445-.61a8.945 8.945 0 0 0-.3-1.583C22.902 3.3 20.632 1.098 17.788.357 12.071-1.145 6.928 3.12 6.928 8.576c0 .35.02.7.06 1.041.1.791 1.168.991 1.549.29A8.58 8.58 0 0 1 16.1 5.404z"/></svg>
+        </a>
+      </li>
+      <li>
+        <a class="footer-appicon" href="https://wa.me/50576287760" target="_blank" rel="noopener" aria-label="WhatsApp de Web Systems Agency">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </a>
+      </li>
+    </ul>
+
+    <p class="copyright">© 2026 Web Systems Agency. Hecho a mano por Alejandro Reyes.</p>
+  </footer>
+
+  <script type="module" src="js/nucleo.js"></script>
+  <script type="module" src="js/hero.js"></script>
+  <script type="module" src="js/proyectos.js"></script>
+  <script type="module" src="js/donde-sea.js"></script>
+  <script type="module" src="js/spotlight.js"></script>
+  <script type="module" src="js/footer.js"></script>
+</body>
+</html>
