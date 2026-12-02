@@ -10,7 +10,7 @@ Agencia y portafolio de desarrollo web, software y apps móviles de Alejandro Re
   ```
   npm install
   cp .env.example .env      # en Windows: copy .env.example .env
-  npm run token             # copia el resultado en ADMIN_TOKEN dentro de .env
+  npm run token             # guarda el token y copia la línea ADMIN_TOKEN_HASH=… en .env
   npm run dev
   ```
   Abre http://localhost:3000 (sitio) y http://localhost:3000/admin (panel de solicitudes).
@@ -19,21 +19,40 @@ Agencia y portafolio de desarrollo web, software y apps móviles de Alejandro Re
 
 ## Variables de entorno
 
-Se definen en `.env` (local) o en la configuración del hosting. **Nunca** se suben a GitHub.
+Se definen en `.env` (local) o en la configuración del hosting. **Nunca** se suben a GitHub. Cualquier secreto también se puede leer de un archivo con `NOMBRE_FILE=/ruta` (Docker Secrets).
 
 | Variable | Para qué sirve |
 | --- | --- |
-| `ADMIN_TOKEN` | Clave del panel `/admin` (mínimo 24 caracteres, se genera con `npm run token`). Sin ella el panel está apagado. |
+| `ADMIN_TOKEN_HASH` | Hash (scrypt) del token del panel, generado con `npm run token`. El token lo guardas tú; en el servidor solo va el hash. Sin él, el panel está apagado. |
 | `ADMIN_TOTP_SECRET` | Verificación en dos pasos del panel (`npm run 2fa`). **Obligatoria en producción.** |
-| `IP_SALT` | Sal para guardar las IP como hash (`npm run token`). |
-| `NODE_ENV` | `production` al publicar: activa HTTPS estricto, exige la verificación en dos pasos y sirve `dist/`. |
-| `PORT`, `TRUST_PROXY` | Puerto y, detrás de Cloudflare o Nginx, `TRUST_PROXY=1` para que el límite por IP use la IP real. |
+| `ADMIN_SESION_MINUTOS` | Minutos sin uso tras los que se cierra la sesión del panel (30 por defecto; como máximo dura 8 horas). |
+| `IP_SALT` | Sal para guardar las IP como hash (`npm run sal`). |
+| `NODE_ENV` | `production` al publicar: HTTPS estricto, cookie `__Host-` segura, verificación en dos pasos obligatoria y sirve `dist/`. |
+| `SITIO_URL` | Dominio público, por ejemplo `https://tudominio.com` (para `robots.txt` y `sitemap.xml`). |
+| `PORT`, `TRUST_PROXY` | Puerto y, detrás de Caddy, Nginx o Cloudflare, `TRUST_PROXY=1` para que los límites usen la IP real. |
 | `DB_PATH` | Archivo de la base de datos SQLite. |
 | `RESPALDOS`, `RESPALDOS_DIR`, `RESPALDOS_CONSERVAR` | Respaldo diario automático (activo por defecto, conserva 14). |
+| `RESPALDO_CLAVE` | Con SMTP, envía cada día una copia **cifrada** del respaldo a tu correo (fuera del servidor). |
 | `CORS_ORIGINS` | Solo si el sitio está en otro dominio que la API: dominios permitidos, separados por coma. |
-| `LIMITE_CONTACTO_MAXIMO`, `LIMITE_CONTACTO_MINUTOS` | Solicitudes por IP (por defecto 5 cada 15 min). |
-| `SMTP_*`, `CORREO_DESTINO`, `CORREO_REMITENTE` | Aviso por correo de solicitudes nuevas y de errores nuevos (opcional). |
+| `LIMITE_CONTACTO_*`, `LIMITE_GLOBAL_POR_MINUTO` | Solicitudes del formulario por IP (5 cada 15 min) y peticiones por minuto a todo el sitio (600). |
+| `SMTP_*`, `CORREO_DESTINO`, `CORREO_REMITENTE` | Correos de solicitudes nuevas, errores nuevos y respaldos cifrados (opcional). |
 | `WHATSAPP_NUMERO`, `LOG_LEVEL` | Número para los enlaces de respuesta y nivel del registro. |
+
+`ADMIN_TOKEN` (el token en texto) solo se acepta para desarrollo; en producción avisa al arrancar.
+
+## Arquitectura
+
+Un solo servidor sencillo (sin microservicios ni frameworks pesados), separado en capas para que cada cosa se pueda cambiar sin tocar las demás:
+
+```
+rutas (HTTP)  →  servicios (reglas de negocio)  →  repositorios (base de datos)
+routes/           servicios/                        repositorios/
+```
+
+- **Rutas:** solo reciben la petición, validan con zod y responden.
+- **Servicios:** antispam y duplicados de solicitudes, entrada al panel (token, código y sesiones) y monitoreo de errores. No saben nada de Express.
+- **Repositorios:** las únicas consultas SQL, todas preparadas, con índices para los filtros y paginación (máximo 100 por página). Sin consultas dentro de bucles (N+1).
+- **Sitio:** HTML, CSS y JavaScript; los textos y proyectos están en `js/contenido.js`, separados de las animaciones.
 
 ## Backend
 
@@ -46,41 +65,71 @@ Express 5 + SQLite (`node:sqlite`, incluido en Node 22.13+, sin dependencias nat
 | POST | `/api/contacto` | Recibe una solicitud de cotización |
 | POST | `/api/errores` | Recibe los errores de JavaScript del navegador de los visitantes |
 | GET | `/api/admin/acceso` | Indica si el panel pide el código de verificación |
-| POST / DELETE | `/api/admin/sesion` | Entrar (token + código) y salir del panel |
+| POST / DELETE | `/api/admin/sesion` | Entrar (token + código) y salir: pone y borra la cookie de sesión |
 | GET | `/api/admin/estadisticas` | Totales por estado y servicio, últimos 30 días y errores |
 | GET | `/api/admin/solicitudes` | Lista con filtros `estado`, `q`, `pagina`, `porPagina` |
 | GET / PATCH / DELETE | `/api/admin/solicitudes/:id` | Detalle con historial, cambiar `estado` y `notas`, borrar |
 | GET | `/api/admin/exportar` | Descarga CSV para Excel |
 | GET / DELETE | `/api/admin/errores` | Errores del sitio y marcarlos como revisados |
 | GET | `/api/admin/respaldo` | Descarga una copia completa de la base de datos |
+| GET | `/robots.txt`, `/sitemap.xml` | Para buscadores, con el dominio de `SITIO_URL` |
 
-Las rutas de `/api/admin` (menos `acceso` y `sesion`) piden `Authorization: Bearer <llave de sesión>`.
+Las rutas de `/api/admin` (menos `acceso` y `sesion`) exigen la cookie de sesión.
 
 ## Seguridad
 
-**Contra hackeos**
-- Ninguna contraseña ni llave en el código: todo va en variables de entorno. Una prueba revisa en cada cambio que no se haya subido ningún secreto, `.env`, base de datos ni respaldo.
-- Nada que llega del formulario se da por seguro: cada campo se valida con zod, las consultas son preparadas (sin inyección SQL) y el sitio y el panel muestran los datos como texto, nunca como HTML (sin XSS). El CSV está protegido contra fórmulas y los correos contra inyección de cabeceras.
-- El servidor revisa los permisos en cada petición del panel, no solo la interfaz.
-- Panel con **verificación en dos pasos** (código de 6 dígitos de una app de autenticación, que no se puede reutilizar), sesiones que vencen a las 8 horas y bloqueo tras 10 intentos fallidos. El token largo nunca queda guardado en el navegador.
-- CSP estricta: solo scripts propios, los dos CDN que usa y el import map autorizado por hash. También `frame-ancestors 'none'`, HSTS y `Permissions-Policy`.
-- CORS cerrado: otro dominio no puede usar la API desde un navegador, aunque copie la interfaz.
-- Nunca se sirven `.git`, `.env`, respaldos, bases de datos, registros ni mapas de código (`.map`). Solo se publica la carpeta del sitio.
-- Docker con el mínimo de permisos: usuario sin privilegios, código de solo lectura y probado en la integración continua con `--read-only --cap-drop=ALL`.
+**Ataques comunes**
+- **Inyección SQL:** todas las consultas son preparadas; nunca se arma SQL con texto del usuario.
+- **XSS:** el sitio y el panel muestran todo como texto, nunca como HTML, y la CSP estricta solo permite scripts propios, los dos CDN y el import map autorizado por hash. Se comprobó en el navegador que un script inyectado queda bloqueado.
+- **CSRF:** la sesión vive en una cookie `SameSite=Strict`, y además el servidor rechaza cualquier cambio que no venga del propio sitio (`Sec-Fetch-Site` / `Origin`).
+- **CORS:** cerrado; ningún otro dominio puede usar la API desde un navegador (nunca `*`).
+- **Validación:** todo se valida en el servidor con zod, aunque el navegador ya lo haya revisado.
+- **Fuerza bruta y saturación:** límite global de peticiones por IP, límite del formulario, del monitoreo de errores y bloqueo del panel tras 10 intentos fallidos.
+- **Errores:** el visitante solo ve "Algo falló de nuestro lado" con un número de referencia; los detalles quedan en el registro privado y en el panel.
+- **Subida de archivos:** el sitio no acepta archivos, así que ese riesgo no existe.
+
+**Sesiones y credenciales**
+- El token del panel se guarda como **hash scrypt** (resistente a ataques con GPU), nunca en texto. Los secretos se pueden leer de archivos (Docker Secrets) en vez de variables.
+- **Verificación en dos pasos** con códigos de un solo uso.
+- La sesión es una llave nueva en cada inicio (rotación), en una cookie **HttpOnly** (JavaScript no la puede leer), **Secure** y con prefijo `__Host-` en producción. Se cierra tras 30 minutos sin uso o a las 8 horas.
+- El panel no guarda nada en `localStorage` ni `sessionStorage`.
+- **Control de acceso (IDOR):** cada petición del panel se revisa en el servidor; los identificadores son UUID y no hay datos de otros usuarios a los que saltar.
+
+**Servidor e infraestructura**
+- Nunca se sirven `.git`, `.env`, respaldos, bases de datos, registros ni mapas de código (`.map`).
+- Cabeceras con Helmet: sin `X-Powered-By`, `frame-ancestors 'none'` (contra clickjacking), HSTS, `Permissions-Policy`.
+- **Contenedor inmutable y con el mínimo de privilegios:** usuario sin privilegios, sistema de archivos de solo lectura, sin capacidades extra; solo `/app/data` es escribible.
+- **HTTPS con Caddy** (`docker-compose.yml`): certificado gratis y renovado solo, HTTP redirige a HTTPS y la app no queda expuesta a internet. Cada proyecto en su contenedor y en su puerto interno, así no chocan con otros sitios del mismo servidor.
 - Las IP se guardan como hash con sal y los registros no guardan datos del formulario.
 
 **Contra el robo de código**
-- Lo importante (validación, antispam, datos y panel) corre en el servidor; el navegador solo recibe el resultado.
-- `npm run build` genera `dist/`: el JavaScript y el CSS salen minificados y sin comentarios, el HTML sin comentarios y nunca se generan mapas de código fuente. En producción se sirve `dist/`.
-- El código tiene licencia con todos los derechos reservados (`LICENSE`).
-- Todo lo que corre en un navegador se puede ver. Para que nadie lea el código fuente completo, el repositorio de GitHub debe ser privado.
+- Lo importante corre en el servidor; `npm run build` publica el JavaScript y el CSS minificados, sin comentarios ni mapas de código; licencia con todos los derechos reservados.
+
+## Medidas avanzadas: qué se aplicó y qué no hace falta
+
+| Medida | Decisión |
+| --- | --- |
+| Compilar el frontend a WebAssembly | No. El JavaScript del sitio son animaciones (GSAP, Three.js) que no ganan nada en WebAssembly, el sitio pesaría más y WebAssembly también se puede descompilar. La lógica valiosa ya está en el servidor y el código público sale minificado. |
+| mTLS (certificados de cliente) | No para los visitantes (un sitio público no puede pedirles certificados). Para el panel ya hay verificación en dos pasos; si algún día lo usa un equipo, se puede agregar `client_auth` en Caddy. |
+| Servidores inmutables | **Sí:** imagen Docker de solo lectura que se reemplaza completa en cada versión, sin cambios a mano en el servidor. |
+| RASP | No hace falta a esta escala: son agentes comerciales para sistemas grandes. Aquí lo cubren la validación estricta, la CSP, los límites, el bloqueo de archivos y el monitoreo de errores. |
+| Gestión dinámica de secretos (Vault) | Se cubre con secretos en archivos (Docker Secrets o los del hosting) y el token guardado como hash. Vault sería sobreingeniería para un solo servidor. |
+
+## SEO, accesibilidad y estados de la interfaz
+
+- Título, descripción, Open Graph, `alt` en todas las imágenes, un solo `h1`, `lang="es"` y datos estructurados (`ProfessionalService`) para Google.
+- `robots.txt` (bloquea `/admin/` y `/api/`) y `sitemap.xml` con el dominio real.
+- El contenido principal está en el HTML desde el servidor; las animaciones se agregan encima.
+- Diseño responsive (probado en celular), enlace para saltar al contenido, campos con etiqueta y navegación con teclado. Una prueba revisa que no falten `alt` ni etiquetas.
+- El formulario muestra "Enviando…", errores por campo y la alternativa por WhatsApp; el panel muestra estado de carga, listas vacías y avisos si algo no carga.
 
 ## Respaldos
 
 - El servidor crea un respaldo al arrancar y después cada 24 horas en `data/respaldos/` (se conservan 14). Cada respaldo se comprueba al crearlo: se abre, se revisa su integridad y se cuentan las solicitudes.
-- Copia manual: `npm run respaldo`. Para guardarlo fuera del servidor: botón **Descargar respaldo** en el panel.
-- Restaurar (con el servidor detenido): `npm run restaurar -- data/respaldos/respaldo-AAAA-MM-DD.db --confirmar`. Antes de reemplazar la base de datos guarda una copia de la actual.
-- Las pruebas restauran un respaldo en cada cambio para comprobar que funciona.
+- **Fuera del servidor:** con `RESPALDO_CLAVE` y SMTP, cada respaldo llega a tu correo cifrado con AES-256-GCM. Sin la clave no se puede leer y si alguien lo modifica, se detecta. También está el botón **Descargar respaldo** en el panel.
+- Copia manual: `npm run respaldo`.
+- Restaurar (con el servidor detenido): `npm run restaurar -- ruta/al/respaldo --confirmar`. Acepta el respaldo normal o el cifrado (con `RESPALDO_CLAVE`) y antes guarda una copia de la base actual.
+- Las pruebas crean, cifran y restauran respaldos en cada cambio.
 
 ## Monitoreo de errores
 
@@ -92,15 +141,15 @@ Las rutas de `/api/admin` (menos `acceso` y `sesion`) piden `Authorization: Bear
 
 1. Haz el cambio en tu computadora, en una rama: `git switch -c mi-cambio`.
 2. Revísalo con `npm run dev` y corre `npm test` (y `npm run documento` si cambiaste `public/`).
-3. Sube la rama y abre un pull request. GitHub Actions corre las pruebas en Node 22 y 24, revisa dependencias vulnerables y prueba la imagen Docker.
-4. Cuando todo pase, une el pull request a `main` y el hosting publica desde ahí.
+3. Sube la rama y abre un pull request. GitHub Actions corre las pruebas en Node 22 y 24, revisa dependencias vulnerables, prueba la imagen Docker y el despliegue con HTTPS.
+4. Cuando todo pase, une el pull request a `main` (está protegida) y publica desde ahí.
 
-Para un entorno de pruebas (staging), publica la misma imagen con otra base de datos y otro dominio antes de pasarla a producción.
+Para un entorno de pruebas (staging), levanta el mismo `docker-compose.yml` en otro dominio y con otros secretos antes de pasarlo a producción.
 
 ## Dependencias al día
 
-- Dependabot (`.github/dependabot.yml`) abre cada semana pull requests con actualizaciones de npm, y cada mes de GitHub Actions y Docker.
-- `npm audit` corre en cada cambio. Solo hay 6 dependencias de producción, cada una con un motivo claro: express, helmet, express-rate-limit, compression, zod y nodemailer. La verificación en dos pasos, los respaldos y el monitoreo usan solo módulos incluidos en Node.
+- Dependabot abre cada semana pull requests con actualizaciones de npm, y cada mes de GitHub Actions y Docker. GitHub además avisa de vulnerabilidades y bloquea envíos que contengan claves.
+- `npm audit` corre en cada cambio. Solo hay 6 dependencias de producción: express, helmet, express-rate-limit, compression, zod y nodemailer. La verificación en dos pasos, el hash del token, el cifrado, los respaldos y el monitoreo usan solo módulos incluidos en Node.
 
 ## Pruebas
 
@@ -108,19 +157,38 @@ Para un entorno de pruebas (staging), publica la misma imagen con otra base de d
 npm test
 ```
 
-84 pruebas: formulario, panel, verificación en dos pasos, respaldos y restauración, errores, archivos prohibidos, CORS, sitio minificado, secretos en el repositorio, imágenes, enlaces rotos y `documento.html` al día.
+Más de 100 pruebas: formulario, panel, verificación en dos pasos, cookie de sesión, CSRF, hash del token, secretos en archivos, respaldos (normales y cifrados) y restauración, errores, archivos prohibidos, CORS, límites, SEO, accesibilidad básica, sitio minificado, secretos en el repositorio, imágenes, enlaces rotos y `documento.html` al día.
 
 ## Publicar
 
-Cualquier hosting con Node 22.13 o superior (ejecuta `npm run build` antes de `npm start`), o con Docker:
+**Con tu propio servidor (VPS), recomendado:**
 
-```
-docker build -t websystemsagency .
-docker run -d -p 3000:3000 -v wsa-datos:/app/data --env-file .env \
-  --read-only --cap-drop=ALL --security-opt=no-new-privileges websystemsagency
-```
+1. Firewall: deja abiertos solo el 80, el 443 y SSH.
+   ```
+   sudo ufw default deny incoming
+   sudo ufw allow 80,443/tcp
+   sudo ufw allow 22/tcp      # o el puerto SSH que uses
+   sudo ufw enable
+   ```
+   Entra por SSH solo con llave (`PasswordAuthentication no` en `/etc/ssh/sshd_config`).
+2. Apunta tu dominio a la IP del servidor.
+3. Crea los secretos (en tu PC con `npm run token`, `npm run 2fa` y `npm run sal`) y guárdalos en el servidor:
+   ```
+   mkdir secretos
+   nano secretos/admin_token_hash      # solo el valor de ADMIN_TOKEN_HASH
+   nano secretos/admin_totp_secret     # solo el valor de ADMIN_TOTP_SECRET
+   nano secretos/ip_salt               # el resultado de npm run sal
+   sudo chown 1000:1000 secretos/* && chmod 400 secretos/*
+   ```
+4. Arranca todo:
+   ```
+   DOMINIO=tudominio.com docker compose up -d --build
+   ```
+   Caddy saca el certificado HTTPS solo y lo renueva. Para actualizar: `git pull` y el mismo comando.
 
-Recomendado: poner Cloudflare (u otro WAF) delante del servidor para ocultar su IP y frenar bots y ataques, con `TRUST_PROXY=1`.
+**En un hosting con Node** (Render, Railway…): `npm ci && npm run build` y `npm start`, con las variables en su panel de secretos y `TRUST_PROXY=1`.
+
+Opcional: Cloudflare delante para ocultar la IP del servidor y filtrar bots.
 
 ## Estructura
 
@@ -137,14 +205,17 @@ public/                    El sitio web (código fuente)
 dist/                      El sitio minificado para publicar (npm run build, no se sube a Git)
 server/
   index.js                 Arranque, respaldos programados y apagado ordenado
-  app.js                   Aplicación Express
-  config.js                Variables de entorno validadas
+  app.js                   Aplicación Express (une las capas)
+  config.js                Variables de entorno y secretos validados
   db.js                    SQLite y migraciones
+  routes/                  Rutas públicas, de administración y SEO
+  servicios/               Reglas de negocio: solicitudes, acceso al panel y monitoreo
   repositorios/            Acceso a datos (solicitudes y errores)
-  routes/                  Rutas públicas y de administración
   middleware/              Seguridad, límites, autenticación y registro
-  lib/                     Validación, verificación en dos pasos, sesiones, respaldos, correo, CSV y registro
-scripts/                   build, documento, 2fa, respaldo y restaurar
+  lib/                     Validación, dos pasos, credenciales, sesiones, cifrado, respaldos, correo, CSV y registro
+deploy/Caddyfile           HTTPS y proxy con Caddy
+docker-compose.yml         App + Caddy con secretos en archivos
+scripts/                   build, documento, token, 2fa, sal, respaldo y restaurar
 tests/                     Pruebas (node:test + supertest)
 ```
 

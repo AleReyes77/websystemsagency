@@ -5,6 +5,15 @@ const respuesta = (mensaje) => (_req, res) => res.status(429).json({ ok: false, 
 
 export function limitesDeLaApi(config) {
   return {
+    // Todo el sitio (páginas, imágenes y API): frena bots y ataques de saturación sencillos.
+    // Una visita normal hace unas 60 peticiones; el límite por defecto es 600 por minuto.
+    global: rateLimit({
+      windowMs: 60_000,
+      limit: config.limiteGlobal,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      handler: (_req, res) => res.status(429).type("text").send("Demasiadas peticiones. Espera un momento."),
+    }),
     // Formulario de cotización: pocas por IP en la ventana configurada (por defecto 5 cada 15 min)
     contacto: rateLimit({
       windowMs: config.limiteContacto.ventanaMs,

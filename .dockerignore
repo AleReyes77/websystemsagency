@@ -12,3 +12,6 @@ public/documento.html
 *.md
 *.db
 *.log
+secretos
+deploy
+docker-compose.yml

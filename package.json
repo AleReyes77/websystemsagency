@@ -10,10 +10,11 @@
     "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec \"tests/**/*.test.js\"",
     "build": "node scripts/construir.mjs",
     "documento": "node scripts/generar-documento.mjs",
-    "token": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\"",
+    "token": "node scripts/crear-token.mjs",
     "2fa": "node scripts/crear-2fa.mjs",
     "respaldo": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/respaldar.mjs",
-    "restaurar": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/restaurar.mjs"
+    "restaurar": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/restaurar.mjs",
+    "sal": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\""
   },
   "dependencies": {
     "compression": "^1.8.2",

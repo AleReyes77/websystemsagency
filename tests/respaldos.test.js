@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 import request from "supertest";
 import { abrirBaseDeDatos } from "../server/db.js";
-import { comprobarRespaldo, respaldoDiario } from "../server/lib/respaldos.js";
+import { cifrar, descifrar, estaCifrado } from "../server/lib/cifrado.js";
+import { comprobarRespaldo, enviarCopiaCifrada, respaldoDiario } from "../server/lib/respaldos.js";
 import { conToken, crearPrueba, solicitudValida } from "./ayudantes.js";
 
 const carpeta = mkdtempSync(join(tmpdir(), "wsa-pruebas-"));
@@ -69,5 +70,43 @@ describe("respaldos de la base de datos", () => {
     assert.equal(r.status, 200);
     assert.match(r.headers["content-disposition"], /websystemsagency-\d{4}-\d{2}-\d{2}\.db/);
     assert.equal(r.body.subarray(0, 15).toString(), "SQLite format 3");
+  });
+});
+
+describe("copia cifrada fuera del servidor", () => {
+  const CLAVE = "una-clave-larga-para-respaldos-2026";
+
+  it("cifra y descifra; con otra clave o si alguien cambia el archivo, falla", () => {
+    const datos = Buffer.from("datos de prueba de la base");
+    const paquete = cifrar(datos, CLAVE);
+    assert.ok(estaCifrado(paquete));
+    assert.ok(!paquete.includes(datos), "el contenido no se ve en claro");
+    assert.deepEqual(descifrar(paquete, CLAVE), datos);
+    assert.throws(() => descifrar(paquete, "otra-clave-cualquiera-123"), /clave/);
+    const alterado = Buffer.from(paquete);
+    alterado[alterado.length - 1] ^= 1;
+    assert.throws(() => descifrar(alterado, CLAVE), /modificado/);
+  });
+
+  it("envía por correo el respaldo cifrado y se puede restaurar con la clave", async () => {
+    const { db, config } = await sitioConDatos("cifrado", 2);
+    const r = respaldoDiario({ db, carpeta: config.respaldos.carpeta });
+    const enviados = [];
+    const correo = { activo: true, enviarRespaldo: async (adjunto) => enviados.push(adjunto) };
+
+    const nombre = await enviarCopiaCifrada({ resultado: r, clave: CLAVE, correo });
+    assert.match(nombre, /^respaldo-\d{4}-\d{2}-\d{2}\.db\.cifrado$/);
+    assert.equal(enviados.length, 1);
+    assert.ok(estaCifrado(enviados[0].contenido));
+
+    const restaurada = join(carpeta, "desde-correo.db");
+    writeFileSync(restaurada, descifrar(enviados[0].contenido, CLAVE));
+    assert.equal(comprobarRespaldo(restaurada).solicitudes, 2);
+  });
+
+  it("exige una clave larga y SMTP para activar la copia por correo", async () => {
+    const { cargarConfig } = await import("../server/config.js");
+    assert.throws(() => cargarConfig({ NODE_ENV: "test", RESPALDO_CLAVE: "corta" }), /16 caracteres/);
+    assert.throws(() => cargarConfig({ NODE_ENV: "test", RESPALDO_CLAVE: CLAVE }), /SMTP_HOST/);
   });
 });
