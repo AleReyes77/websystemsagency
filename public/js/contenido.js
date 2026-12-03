@@ -65,6 +65,15 @@ window.WSA_CONTENT = {
       privado: 'repositorio'
     },
     {
+      nombre: 'The Missing Layer',
+      tipo: 'Software open source',
+      descripcion: 'Descubre lo que falta para que un sistema funcione: genera los escenarios de falla de un diseño y señala las respuestas, verificaciones y responsables que nadie construyó.',
+      stack: ['TypeScript', 'Node.js', 'SARIF'],
+      pagina: 'assets/img/proyectos/the-missing-layer-pagina.webp',
+      escritorio: 'assets/img/proyectos/the-missing-layer-escritorio.webp',
+      url: 'https://github.com/AleReyes77/missing-layer'
+    },
+    {
       nombre: 'Web Performance Autopsy',
       tipo: 'Software open source',
       descripcion: 'Herramienta que explica por qué una web carga lento y qué conviene arreglar primero.',
