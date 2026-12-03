@@ -65,6 +65,15 @@ window.WSA_CONTENT = {
       privado: 'repositorio'
     },
     {
+      nombre: 'NULL VECTOR',
+      tipo: 'Software open source',
+      descripcion: 'Encuentra las zonas donde una evaluación de seguridad no sabe lo suficiente: mapea lo que se sabe y lo que no, revisa si la evidencia respalda las conclusiones y ordena lo desconocido por su riesgo.',
+      stack: ['TypeScript', 'Node.js', 'SARIF'],
+      pagina: 'assets/img/proyectos/null-vector-pagina.webp',
+      escritorio: 'assets/img/proyectos/null-vector-escritorio.webp',
+      url: 'https://github.com/AleReyes77/null-vector'
+    },
+    {
       nombre: 'The Missing Layer',
       tipo: 'Software open source',
       descripcion: 'Descubre lo que falta para que un sistema funcione: genera los escenarios de falla de un diseño y señala las respuestas, verificaciones y responsables que nadie construyó.',
