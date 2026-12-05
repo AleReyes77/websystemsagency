@@ -925,6 +925,152 @@ a { color: inherit; }
 
 .work-item-privado::before { content: "🔒"; font-size: 0.8rem; }
 
+/* ---------- Galería infinita de proyectos ---------- */
+
+/* Cada proyecto avanza con 26vh de scroll; la pantalla queda fija mientras tanto */
+.galeria {
+  position: relative;
+  /* Encima de las figuras 3D flotantes (z-index 3): se ven tenues detrás del fondo, no sobre las capturas */
+  z-index: 4;
+  height: calc(var(--galeria-pasos, 17) * 26vh + 100vh);
+}
+
+.galeria-escenario {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* Fondo oscuro que deja ver apenas las fichas 3D de atrás */
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(15, 17, 20, 0.6), rgba(15, 17, 20, 0.93) 75%);
+}
+
+.galeria-pila {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+}
+
+.galeria-carta {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--carta-ancho, 800px) / 2);
+  width: var(--carta-ancho, 800px);
+  aspect-ratio: 16 / 9;
+  transform-origin: 50% 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--grafito);
+  visibility: hidden;
+  will-change: transform, opacity;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), 0 22px 44px -14px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+
+.galeria-carta img { object-position: top center; pointer-events: none; }
+.galeria-carta:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; }
+
+.galeria-privado {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(15, 17, 20, 0.85);
+  color: #c3c8cf;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.galeria-privado::before { content: "🔒 "; }
+
+.galeria-cabecera {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  top: 6rem;
+  z-index: 3000;
+  max-width: 19rem;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+}
+
+.galeria-cabecera h3 {
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.galeria-cabecera p {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #c3c8cf;
+}
+
+.galeria-contador {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: 1.6rem;
+  z-index: 3000;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--azul-claro);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* Cursor propio: sigue al mouse sobre las capturas */
+.galeria-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 118px;
+  height: 118px;
+  margin: -59px 0 0 -59px;
+  z-index: 4000;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s ease-out;
+}
+
+.galeria-cursor.es-visible { opacity: 1; }
+.galeria-cursor-arte { width: 100%; height: 100%; transform: scale(0.85); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.galeria-cursor.es-visible .galeria-cursor-arte { transform: scale(1); }
+.galeria-cursor svg { width: 100%; height: 100%; overflow: visible; }
+.galeria-cursor-anillo { transform-origin: 60px 60px; animation: galeria-orbita 14s linear infinite; }
+.galeria-cursor text { font-family: var(--mono); font-size: 10px; font-weight: 500; fill: currentColor; }
+.galeria-cursor path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.galeria-cursor .texto-privado,
+.galeria-cursor .icono-candado,
+.galeria-cursor.es-privado .texto-ver,
+.galeria-cursor.es-privado .icono-flecha { display: none; }
+.galeria-cursor.es-privado .texto-privado,
+.galeria-cursor.es-privado .icono-candado { display: inline; }
+
+@keyframes galeria-orbita {
+  to { transform: rotate(360deg); }
+}
+
+/* Con mouse, el cursor propio reemplaza la flecha; en pantallas táctiles no se usa */
+@media (hover: hover) and (pointer: fine) {
+  .galeria-carta { cursor: none; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .galeria-cursor { display: none; }
+}
+
+@media (max-width: 760px) {
+  .galeria-cabecera { top: 5rem; right: 1rem; max-width: none; }
+  .galeria-cabecera p { font-size: 0.72rem; }
+  .galeria-contador { font-size: 0.75rem; right: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria-cursor-anillo { animation: none; }
+}
+
 /* "Dos caras de cada proyecto": pegado al lado izquierdo */
 .work-manifest {
   position: relative;
@@ -2242,6 +2388,33 @@ window.WSA_CONTENT = {
         </div>
       </div>
 
+      <!-- Galería infinita: tus proyectos apilados; el scroll los hace pasar y vuelven a empezar.
+           Clic en la imagen = abre el proyecto. La llena js/galeria.js con los datos de js/contenido.js -->
+      <div class="galeria" aria-labelledby="galeria-titulo">
+        <div class="galeria-escenario">
+          <div class="galeria-cabecera">
+            <h3 id="galeria-titulo">Galería de proyectos</h3>
+            <p>Desliza para recorrerlos. Haz clic en la imagen para abrir el proyecto.</p>
+          </div>
+          <div class="galeria-pila"></div>
+          <p class="galeria-contador" aria-live="polite"></p>
+          <!-- Cursor propio: un anillo que gira con el texto "Ver proyecto" (o "Privado") -->
+          <div class="galeria-cursor" aria-hidden="true">
+            <div class="galeria-cursor-arte">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="galeria-circulo" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0"/></defs>
+                <g class="galeria-cursor-anillo">
+                  <text class="texto-ver"><textPath href="#galeria-circulo" textLength="292" lengthAdjust="spacing">VER PROYECTO · VER PROYECTO · VER PROYECTO ·</textPath></text>
+                  <text class="texto-privado"><textPath href="#galeria-circulo" textLength="292" lengthAdjust="spacing">PRIVADO · PRIVADO · PRIVADO · PRIVADO ·</textPath></text>
+                </g>
+                <path class="icono-flecha" d="M49 71 L71 49 M55 49 H71 V65"/>
+                <path class="icono-candado" d="M51 58 v-5 a9 9 0 0 1 18 0 v5 M48 58 h24 v15 h-24 z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="work-list">
         <ol class="work-items"></ol>
       </div>
@@ -3554,6 +3727,225 @@ window.addEventListener("load", () => {
   idle(start3D, { timeout: 4000 });
 });
 whenVisible(section, (visible) => visible && start3D(), "1500px");
+
+</script>
+  <script type="module">
+/* ===== js/galeria.js ===== */
+/*
+ * Galería infinita de proyectos.
+ * Las capturas se apilan en profundidad: al hacer scroll, la del frente sale hacia abajo,
+ * las demás avanzan un lugar y, al llegar al final, la pila vuelve a empezar sin cortes.
+ * Clic en la imagen = abre el proyecto en otra pestaña (los privados no tienen enlace).
+ * En computadoras, un cursor circular propio dice "Ver proyecto" (o "Privado").
+ */
+const { gsap, reduced, whenVisible } = window.WSA;
+const PROYECTOS = window.WSA_CONTENT.proyectos;
+
+const seccion = document.querySelector(".galeria");
+const escenario = seccion.querySelector(".galeria-escenario");
+const pila = seccion.querySelector(".galeria-pila");
+const contador = seccion.querySelector(".galeria-contador");
+const cursor = seccion.querySelector(".galeria-cursor");
+
+const TOTAL = PROYECTOS.length;
+const LUGARES = 9; // capturas visibles en la pila: 8 detrás y la del frente
+const FRENTE = LUGARES - 1;
+
+const vuelta = (v) => ((v % TOTAL) + TOTAL) % TOTAL;
+const mezcla = (a, b, t) => a + (b - a) * t;
+// Curva que acelera hacia el frente: las de atrás quedan juntas, las de adelante se separan
+const curva = (t, k) => (Math.exp(k * t) - 1) / (Math.exp(k) - 1);
+// La captura grande de cada proyecto (galeria/<nombre>.webp); si no existe, se usa la de la card
+const imagenGrande = (p) => p.escritorio.replace("/proyectos/", "/galeria/").replace("-escritorio.webp", ".webp");
+
+// La altura de la sección depende de cuántos proyectos hay: cada uno avanza con 26vh de scroll
+seccion.style.setProperty("--galeria-pasos", TOTAL);
+
+/* ---------- Capturas: cada una es un enlace al proyecto (o un bloque si es privado) ---------- */
+const cartas = PROYECTOS.map((p) => {
+  const conEnlace = Boolean(p.url) && !p.privado;
+  const el = document.createElement(conEnlace ? "a" : "div");
+  el.className = "galeria-carta" + (conEnlace ? "" : " es-privado");
+  el.tabIndex = -1; // solo la del frente se puede enfocar con el teclado
+  el.draggable = false;
+  if (conEnlace) {
+    el.href = p.url;
+    el.target = "_blank";
+    el.rel = "noopener noreferrer";
+    el.setAttribute("aria-label", `Ver proyecto: ${p.nombre} (se abre en otra pestaña)`);
+  }
+
+  const img = document.createElement("img");
+  img.alt = conEnlace ? "" : `Captura de ${p.nombre}`;
+  img.decoding = "async";
+  img.draggable = false;
+  img.width = 1200;
+  img.height = 675;
+  img.dataset.src = imagenGrande(p);
+  img.addEventListener("error", () => img.src !== new URL(p.escritorio, location.href).href && (img.src = p.escritorio));
+  el.append(img);
+
+  if (!conEnlace) {
+    const etiqueta = document.createElement("span");
+    etiqueta.className = "galeria-privado";
+    etiqueta.textContent = p.privado === "proyecto" ? "Proyecto privado" : "Repositorio privado";
+    el.append(etiqueta);
+  }
+  pila.append(el);
+  return { el, proyecto: p, conEnlace };
+});
+
+// Las imágenes se descargan cuando la galería se acerca a la pantalla
+whenVisible(
+  seccion,
+  (visible) => {
+    if (!visible) return;
+    for (const { el } of cartas) {
+      const img = el.querySelector("img[data-src]");
+      if (img) {
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+      }
+    }
+  },
+  "1500px"
+);
+
+/* ---------- Medidas de la pila según la pantalla ---------- */
+let ancho = 0; // ancho de la captura del frente
+let altoEscenario = 0;
+let arribaAtras = 0; // dónde empieza la pila (la captura más lejana)
+let arribaFrente = 0; // dónde queda la captura del frente
+
+function medir() {
+  const w = escenario.clientWidth;
+  const h = escenario.clientHeight;
+  const movil = w < 760;
+  ancho = Math.round(Math.min(w * (movil ? 0.9 : 0.58), ((h * 0.6) * 16) / 9));
+  altoEscenario = h;
+  arribaAtras = movil ? h * 0.24 : Math.max(96, h * 0.13);
+  arribaFrente = h * (movil ? 0.86 : 0.9) - (ancho * 9) / 16;
+  pila.style.setProperty("--carta-ancho", `${ancho}px`);
+}
+
+// Posición de una captura según su lugar en la pila (0 = al fondo, 8 = al frente, 8 a 9 = saliendo)
+function pose(lugar) {
+  if (lugar <= FRENTE) {
+    const t = lugar / FRENTE;
+    return {
+      y: mezcla(arribaAtras, arribaFrente, curva(t, 2.6)),
+      escala: mezcla(0.47, 1, curva(t, 1.6)),
+      giro: 0,
+      opacidad: Math.min(1, lugar), // la más lejana aparece de a poco
+      lejania: 1 - t,
+    };
+  }
+  if (lugar < FRENTE + 1) {
+    // La del frente sale hacia abajo, crece y se inclina hacia quien mira
+    const u = lugar - FRENTE;
+    return { y: mezcla(arribaFrente, altoEscenario + 60, u), escala: mezcla(1, 1.22, u), giro: -24 * u, opacidad: 1, lejania: 0 };
+  }
+  return null; // esperando su turno: oculta
+}
+
+/* ---------- Scroll → recorrido de la pila ---------- */
+let objetivo = 0; // posición que pide el scroll
+let actual = 0; // posición suavizada que se dibuja
+let mouseX = 0;
+let paralaje = 0;
+let anterior = 0;
+let activa = null;
+
+medir();
+
+// Avance del scroll dentro de la sección (0 al entrar, 1 al salir), medido en vivo con su posición real.
+// Toda la sección = una vuelta completa: al final la pila queda igual que al principio.
+function leerScroll() {
+  const caja = seccion.getBoundingClientRect();
+  const recorrido = caja.height - altoEscenario;
+  objetivo = recorrido > 0 ? Math.min(1, Math.max(0, -caja.top / recorrido)) * TOTAL : 0;
+}
+
+function dibujar() {
+  leerScroll();
+  // Cuánto tiempo pasó desde el cuadro anterior (en cuadros de 60 fps) para suavizar igual en cualquier pantalla
+  const tiempo = performance.now();
+  const paso = anterior ? Math.min((tiempo - anterior) / (1000 / 60), 3) : 1;
+  anterior = tiempo;
+  const suavizado = reduced ? 1 : 1 - Math.pow(0.84, paso);
+  actual += (objetivo - actual) * suavizado;
+  paralaje += (mouseX - paralaje) * suavizado;
+
+  let delFrente = null;
+  let distanciaMinima = Infinity;
+  cartas.forEach((carta, i) => {
+    const lugar = vuelta(FRENTE + actual - i);
+    const p = pose(lugar);
+    const el = carta.el;
+    if (!p) {
+      if (el.style.visibility !== "hidden") el.style.visibility = "hidden";
+      return;
+    }
+    const x = reduced ? 0 : paralaje * 50 * Math.pow(p.lejania, 1.5);
+    el.style.visibility = "visible";
+    el.style.opacity = p.opacidad;
+    el.style.zIndex = String(Math.round(lugar * 100));
+    el.style.transform = `translate3d(${x}px, ${p.y}px, 0) rotateX(${p.giro}deg) scale(${p.escala})`;
+    const distancia = Math.abs(lugar - FRENTE);
+    if (distancia < distanciaMinima) {
+      distanciaMinima = distancia;
+      delFrente = carta;
+    }
+  });
+
+  // La captura del frente es la única enfocable con el teclado y la que muestra el contador
+  if (delFrente !== activa) {
+    if (activa) activa.el.tabIndex = -1;
+    activa = delFrente;
+    if (activa) {
+      activa.el.tabIndex = 0;
+      const n = PROYECTOS.indexOf(activa.proyecto) + 1;
+      contador.textContent = `${String(n).padStart(2, "0")} / ${String(TOTAL).padStart(2, "0")} · ${activa.proyecto.nombre} — ${activa.proyecto.tipo}`;
+    }
+  }
+  moverCursor();
+}
+
+/* ---------- Cursor propio (solo con mouse) ---------- */
+const conMouse = window.matchMedia("(hover: hover) and (pointer: fine)");
+let raton = null;
+
+function moverCursor() {
+  if (!raton || !conMouse.matches) return cursor.classList.remove("es-visible");
+  const desplazando = Math.abs(objetivo - actual) > 0.004;
+  const carta = desplazando ? null : document.elementFromPoint(raton.x, raton.y)?.closest(".galeria-carta");
+  cursor.classList.toggle("es-visible", Boolean(carta));
+  if (carta) cursor.classList.toggle("es-privado", carta.classList.contains("es-privado"));
+  cursor.style.transform = `translate3d(${raton.x}px, ${raton.y}px, 0)`;
+}
+
+escenario.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  raton = { x: e.clientX, y: e.clientY };
+  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+});
+escenario.addEventListener("pointerleave", () => {
+  raton = null;
+  mouseX = 0;
+  cursor.classList.remove("es-visible");
+});
+
+/* ---------- Solo se anima mientras se ve ---------- */
+whenVisible(seccion, (visible) => (visible ? gsap.ticker.add(dibujar) : gsap.ticker.remove(dibujar)));
+dibujar();
+
+let anchoAnterior = window.innerWidth;
+window.addEventListener("resize", () => {
+  // En celulares la barra del navegador cambia el alto: solo se rehace si cambia el ancho
+  if (window.innerWidth === anchoAnterior) return;
+  anchoAnterior = window.innerWidth;
+  medir();
+});
 
 </script>
   <script type="module">
