@@ -119,6 +119,17 @@ describe("enlaces internos", () => {
     assert.deepEqual(sinEnlace, []);
   });
 
+  it("cada imagen de la galería infinita corresponde a un proyecto", () => {
+    const ventana = {};
+    new Function("window", readFileSync("public/js/contenido.js", "utf8"))(ventana);
+    // Misma regla que js/galeria.js: proyectos/<nombre>-escritorio.webp → galeria/<nombre>.webp
+    const esperadas = new Set(ventana.WSA_CONTENT.proyectos.map((p) => p.escritorio.replace("/proyectos/", "/galeria/").replace("-escritorio.webp", ".webp")));
+    const sobrantes = readdirSync("public/assets/img/galeria")
+      .map((f) => `assets/img/galeria/${f}`)
+      .filter((f) => !esperadas.has(f));
+    assert.deepEqual(sobrantes, []);
+  });
+
   it("documento.html está al día con el sitio (npm run documento)", () => {
     assert.equal(readFileSync("public/documento.html", "utf8"), generarDocumento());
   });

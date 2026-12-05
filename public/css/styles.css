@@ -886,6 +886,152 @@ a { color: inherit; }
 
 .work-item-privado::before { content: "🔒"; font-size: 0.8rem; }
 
+/* ---------- Galería infinita de proyectos ---------- */
+
+/* Cada proyecto avanza con 26vh de scroll; la pantalla queda fija mientras tanto */
+.galeria {
+  position: relative;
+  /* Encima de las figuras 3D flotantes (z-index 3): se ven tenues detrás del fondo, no sobre las capturas */
+  z-index: 4;
+  height: calc(var(--galeria-pasos, 17) * 26vh + 100vh);
+}
+
+.galeria-escenario {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* Fondo oscuro que deja ver apenas las fichas 3D de atrás */
+  background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(15, 17, 20, 0.6), rgba(15, 17, 20, 0.93) 75%);
+}
+
+.galeria-pila {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+}
+
+.galeria-carta {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--carta-ancho, 800px) / 2);
+  width: var(--carta-ancho, 800px);
+  aspect-ratio: 16 / 9;
+  transform-origin: 50% 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--grafito);
+  visibility: hidden;
+  will-change: transform, opacity;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), 0 22px 44px -14px rgba(0, 0, 0, 0.6);
+  user-select: none;
+}
+
+.galeria-carta img { object-position: top center; pointer-events: none; }
+.galeria-carta:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; }
+
+.galeria-privado {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(15, 17, 20, 0.85);
+  color: #c3c8cf;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.galeria-privado::before { content: "🔒 "; }
+
+.galeria-cabecera {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  top: 6rem;
+  z-index: 3000;
+  max-width: 19rem;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+}
+
+.galeria-cabecera h3 {
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.galeria-cabecera p {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #c3c8cf;
+}
+
+.galeria-contador {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: 1.6rem;
+  z-index: 3000;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--azul-claro);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* Cursor propio: sigue al mouse sobre las capturas */
+.galeria-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 118px;
+  height: 118px;
+  margin: -59px 0 0 -59px;
+  z-index: 4000;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s ease-out;
+}
+
+.galeria-cursor.es-visible { opacity: 1; }
+.galeria-cursor-arte { width: 100%; height: 100%; transform: scale(0.85); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.galeria-cursor.es-visible .galeria-cursor-arte { transform: scale(1); }
+.galeria-cursor svg { width: 100%; height: 100%; overflow: visible; }
+.galeria-cursor-anillo { transform-origin: 60px 60px; animation: galeria-orbita 14s linear infinite; }
+.galeria-cursor text { font-family: var(--mono); font-size: 10px; font-weight: 500; fill: currentColor; }
+.galeria-cursor path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.galeria-cursor .texto-privado,
+.galeria-cursor .icono-candado,
+.galeria-cursor.es-privado .texto-ver,
+.galeria-cursor.es-privado .icono-flecha { display: none; }
+.galeria-cursor.es-privado .texto-privado,
+.galeria-cursor.es-privado .icono-candado { display: inline; }
+
+@keyframes galeria-orbita {
+  to { transform: rotate(360deg); }
+}
+
+/* Con mouse, el cursor propio reemplaza la flecha; en pantallas táctiles no se usa */
+@media (hover: hover) and (pointer: fine) {
+  .galeria-carta { cursor: none; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .galeria-cursor { display: none; }
+}
+
+@media (max-width: 760px) {
+  .galeria-cabecera { top: 5rem; right: 1rem; max-width: none; }
+  .galeria-cabecera p { font-size: 0.72rem; }
+  .galeria-contador { font-size: 0.75rem; right: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .galeria-cursor-anillo { animation: none; }
+}
+
 /* "Dos caras de cada proyecto": pegado al lado izquierdo */
 .work-manifest {
   position: relative;

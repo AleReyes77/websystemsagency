@@ -173,6 +173,33 @@
         </div>
       </div>
 
+      <!-- Galería infinita: tus proyectos apilados; el scroll los hace pasar y vuelven a empezar.
+           Clic en la imagen = abre el proyecto. La llena js/galeria.js con los datos de js/contenido.js -->
+      <div class="galeria" aria-labelledby="galeria-titulo">
+        <div class="galeria-escenario">
+          <div class="galeria-cabecera">
+            <h3 id="galeria-titulo">Galería de proyectos</h3>
+            <p>Desliza para recorrerlos. Haz clic en la imagen para abrir el proyecto.</p>
+          </div>
+          <div class="galeria-pila"></div>
+          <p class="galeria-contador" aria-live="polite"></p>
+          <!-- Cursor propio: un anillo que gira con el texto "Ver proyecto" (o "Privado") -->
+          <div class="galeria-cursor" aria-hidden="true">
+            <div class="galeria-cursor-arte">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="galeria-circulo" d="M60 60 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0"/></defs>
+                <g class="galeria-cursor-anillo">
+                  <text class="texto-ver"><textPath href="#galeria-circulo" textLength="292" lengthAdjust="spacing">VER PROYECTO · VER PROYECTO · VER PROYECTO ·</textPath></text>
+                  <text class="texto-privado"><textPath href="#galeria-circulo" textLength="292" lengthAdjust="spacing">PRIVADO · PRIVADO · PRIVADO · PRIVADO ·</textPath></text>
+                </g>
+                <path class="icono-flecha" d="M49 71 L71 49 M55 49 H71 V65"/>
+                <path class="icono-candado" d="M51 58 v-5 a9 9 0 0 1 18 0 v5 M48 58 h24 v15 h-24 z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="work-list">
         <ol class="work-items"></ol>
       </div>
@@ -457,6 +484,7 @@
   <script type="module" src="js/nucleo.js"></script>
   <script type="module" src="js/hero.js"></script>
   <script type="module" src="js/proyectos.js"></script>
+  <script type="module" src="js/galeria.js"></script>
   <script type="module" src="js/donde-sea.js"></script>
   <script type="module" src="js/spotlight.js"></script>
   <script type="module" src="js/footer.js"></script>
