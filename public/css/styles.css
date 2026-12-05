@@ -350,7 +350,7 @@ a { color: inherit; }
   will-change: transform;
 }
 
-/* ---------- Intro: zoom por la ventana del avión (código 1) ---------- */
+/* ---------- Intro: zoom hacia tu retrato de partículas (código 1 + js/retrato.js) ---------- */
 
 .image-container.intro {
   position: absolute;
@@ -367,19 +367,30 @@ a { color: inherit; }
   will-change: transform;
 }
 
-/* Imagen de 48 px ya desenfocada: al estirarla se ve borrosa sin usar filter: blur (que era lo que
-   ponía lento el scroll al volver a la intro) */
+/* Cielo oscuro con el brillo azul detrás de tu cabeza, como en la foto (solo degradados, sin imagen).
+   hero.js pone en --foco-x / --foco-y dónde queda tu cara */
 .intro-backdrop {
   position: absolute;
   inset: 0;
-  background: url("../assets/img/intro/avion-ventana-fondo.webp") center / cover no-repeat;
+  background:
+    radial-gradient(circle 62vh at var(--foco-x, 60%) var(--foco-y, 38%), rgba(58, 104, 138, 0.26) 0%, rgba(24, 44, 62, 0.12) 45%, rgba(10, 14, 19, 0) 100%),
+    linear-gradient(180deg, #06080b 0%, #0a0f14 55%, #07090c 100%);
 }
 
-.intro-backdrop::after {
-  content: "";
+/* Lienzo de las estrellas y del retrato de partículas (js/retrato.js) */
+.intro-particulas {
   position: absolute;
   inset: 0;
-  background: rgba(10, 11, 13, 0.5);
+  width: 100%;
+  height: 100%;
+}
+
+.intro.sin-particulas .intro-particulas { display: none; }
+
+/* Con el mouse se puede arrastrar el retrato para verlo en 3D */
+@media (hover: hover) and (pointer: fine) {
+  .intro.con-particulas { cursor: grab; }
+  .intro.is-arrastrando { cursor: grabbing; }
 }
 
 /* Título de la intro: se queda sobre la foto y desaparece junto con ella */
@@ -414,7 +425,11 @@ a { color: inherit; }
   width: auto;
   height: 100%;
   object-fit: fill;
+  /* La foto la dibujan las partículas; solo se ve tal cual si el navegador no puede (sin WebGL) */
+  opacity: 0;
 }
+
+.intro.sin-particulas .intro-img { opacity: 1; }
 
 .intro.is-contained .intro-img {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);

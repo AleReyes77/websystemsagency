@@ -1,5 +1,5 @@
 /*
- * Hero: primero el zoom por la ventana del avión (tu código 1) con el título
+ * Hero: primero el zoom hacia tu retrato de partículas (tu código 1, ver js/retrato.js) con el título
  * "We create the systems of the future", y al terminar el "slit reveal" (tu código 2),
  * todo en un solo pin.
  */
@@ -28,7 +28,8 @@ const outroImgBottom = hero.querySelectorAll(".hero-outro-img")[1];
 
 /* ---------- Encuadre de la foto de la intro ----------
    La foto se ajusta al alto de la pantalla y se centra en el punto de zoom
-   (data-focus-x / data-focus-y), para no estirarla ni pixelarla. */
+   (data-focus-x / data-focus-y), para no estirarla ni pixelarla. Las partículas de js/retrato.js
+   se dibujan justo donde queda la foto. */
 let lastLayout = "";
 function layoutIntro() {
   const W = hero.clientWidth;
@@ -46,11 +47,18 @@ function layoutIntro() {
     left = gsap.utils.clamp(W - rw, 0, W / 2 - fx * rw);
     intro.classList.remove("is-contained");
   } else {
-    left = (W - rw) / 2;
+    // En pantallas anchas el retrato va un poco a la derecha para dejarle espacio al título
+    left = W >= 900 ? gsap.utils.clamp((W - rw) / 2, W - rw, W * 0.6 - rw / 2) : (W - rw) / 2;
     intro.classList.add("is-contained");
   }
+  const focoX = left + fx * rw;
+  const focoY = fy * H;
   gsap.set(introImg, { width: rw, height: H, left });
-  gsap.set(introFrame, { transformOrigin: `${left + fx * rw}px ${fy * H}px` });
+  gsap.set(introFrame, { transformOrigin: `${focoX}px ${focoY}px` });
+  // El zoom entra directo a la cara (el punto de fuga es el mismo) y el brillo del fondo va detrás de ella
+  gsap.set(intro, { perspectiveOrigin: `${focoX}px ${focoY}px` });
+  intro.style.setProperty("--foco-x", `${focoX}px`);
+  intro.style.setProperty("--foco-y", `${focoY}px`);
 }
 
 if (introImg.complete) layoutIntro();
@@ -156,6 +164,8 @@ if (reduced) {
       if (introProgress !== lastIntro) {
         lastIntro = introProgress;
         introTl.progress(introProgress);
+        // El retrato de partículas se deshace con este mismo avance
+        intro.dispatchEvent(new CustomEvent("intro:progreso", { detail: introProgress }));
       }
 
       const slitProgress = gsap.utils.clamp(0, 1, (p - introShare) / (1 - introShare));
