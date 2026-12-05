@@ -199,11 +199,13 @@ public/                    El sitio web (código fuente)
   css/styles.css           Estilos
   js/contenido.js          Textos editables: proyectos, fichas y sitios de "Más Proyectos"
   js/contacto.js           Formulario de cotización
+  js/retrato.js            Intro: tu retrato hecho de partículas sobre estrellas (WebGL)
   js/galeria.js            Galería infinita de proyectos: clic en la imagen abre el proyecto
   js/vigia.js              Avisa al servidor de errores en el navegador
   admin/                   Panel de solicitudes
   assets/img/              Imágenes, todas en .webp
   assets/img/galeria/      Capturas grandes (1200 px) de la galería; una por proyecto
+  assets/img/intro/        Tu foto de la intro (de ella salen las partículas del retrato)
 dist/                      El sitio minificado para publicar (npm run build, no se sube a Git)
 server/
   index.js                 Arranque, respaldos programados y apagado ordenado

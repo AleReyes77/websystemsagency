@@ -44,7 +44,7 @@ describe("servidor", () => {
 
   it("cachea las imágenes y revalida el HTML", async () => {
     const { app } = crearPrueba();
-    const img = await request(app).get("/assets/img/intro/avion-ventana.webp");
+    const img = await request(app).get("/assets/img/intro/retrato.webp");
     assert.equal(img.status, 200);
     assert.match(img.headers["cache-control"], /max-age=2592000/);
     const html = await request(app).get("/index.html");
