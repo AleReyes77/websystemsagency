@@ -16,7 +16,13 @@ try {
 }
 
 const registro = crearRegistro(config.nivelRegistro);
-const db = abrirBaseDeDatos(config.rutaBaseDeDatos);
+let db;
+try {
+  db = abrirBaseDeDatos(config.rutaBaseDeDatos, config.claveDatos);
+} catch (error) {
+  registro.error("no se pudo abrir la base de datos", { error });
+  process.exit(1);
+}
 const correo = crearCorreo(config.smtp, registro);
 const app = crearApp({ config, db, registro, correo });
 
@@ -27,6 +33,7 @@ if (config.panelConfigurado && !config.totpSecreto) {
 }
 if (config.tokenEnTextoPlano && config.produccion) registro.aviso("ADMIN_TOKEN está en texto plano: usa ADMIN_TOKEN_HASH (npm run token)");
 if (config.salIpGenerada && config.produccion) registro.aviso("IP_SALT no está definido: se generó uno temporal");
+if (!config.claveDatos) registro.aviso("DATOS_CLAVE no está definida: los correos y WhatsApp se guardan sin cifrar (npm run clave)");
 if (!config.smtp) registro.info("SMTP no configurado: las solicitudes y los errores solo se guardan en la base de datos");
 if (config.respaldos.activos && !config.respaldos.clave && config.produccion) {
   registro.aviso("Sin copia de los respaldos fuera del servidor: define RESPALDO_CLAVE y SMTP, o descárgalos desde el panel");

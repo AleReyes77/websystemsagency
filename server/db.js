@@ -2,6 +2,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { instalarCofre } from "./lib/cofre.js";
 
 // Cada migración se aplica una sola vez, en orden. Nunca edites una ya publicada: agrega otra.
 const MIGRACIONES = [
@@ -53,15 +54,30 @@ const MIGRACIONES = [
   );
   CREATE INDEX idx_errores_ultima ON errores (ultima_vez DESC);
   `,
+  // 3: comprobación de la clave que cifra email y whatsapp (ver lib/cofre.js)
+  `
+  CREATE TABLE cofre (
+    id      INTEGER PRIMARY KEY CHECK (id = 1),
+    prueba  TEXT NOT NULL,
+    limpio  INTEGER NOT NULL DEFAULT 0
+  );
+  `,
 ];
 
-export function abrirBaseDeDatos(ruta) {
+// `clave` es DATOS_CLAVE: solicitudes.email y .whatsapp se escriben con cerrar() y se leen con abrir()
+export function abrirBaseDeDatos(ruta, clave) {
   if (ruta !== ":memory:") mkdirSync(dirname(ruta), { recursive: true });
   const db = new DatabaseSync(ruta);
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec("PRAGMA busy_timeout = 5000;");
   if (ruta !== ":memory:") db.exec("PRAGMA journal_mode = WAL;");
-  migrar(db);
+  try {
+    migrar(db);
+    instalarCofre(db, clave);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
   return db;
 }
 

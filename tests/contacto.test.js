@@ -14,7 +14,7 @@ describe("POST /api/contacto", () => {
     assert.match(r.body.id, /^[0-9a-f-]{36}$/);
     assert.match(r.body.whatsapp, /^https:\/\/wa\.me\/50576287760\?text=/);
     assert.equal(contar(db), 1);
-    const fila = db.prepare("SELECT * FROM solicitudes").get();
+    const fila = db.prepare("SELECT *, abrir(email) AS email FROM solicitudes").get();
     assert.equal(fila.estado, "nueva");
     assert.equal(fila.email, "ana@example.com");
     assert.equal(fila.whatsapp, null, "un campo vacío se guarda como NULL");

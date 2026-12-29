@@ -21,7 +21,8 @@ services:
       ADMIN_TOKEN_HASH_FILE: /run/secrets/admin_token_hash
       ADMIN_TOTP_SECRET_FILE: /run/secrets/admin_totp_secret
       IP_SALT_FILE: /run/secrets/ip_salt
-    secrets: [admin_token_hash, admin_totp_secret, ip_salt]
+      DATOS_CLAVE_FILE: /run/secrets/datos_clave
+    secrets: [admin_token_hash, admin_totp_secret, ip_salt, datos_clave]
     volumes:
       - datos:/app/data
     # Solo accesible para Caddy dentro de la red interna
@@ -53,6 +54,8 @@ secrets:
     file: ./secretos/admin_totp_secret
   ip_salt:
     file: ./secretos/ip_salt
+  datos_clave:
+    file: ./secretos/datos_clave
 
 volumes:
   datos: {}

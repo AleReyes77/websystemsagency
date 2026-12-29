@@ -26,6 +26,7 @@ Se definen en `.env` (local) o en la configuración del hosting. **Nunca** se su
 | `ADMIN_TOKEN_HASH` | Hash (scrypt) del token del panel, generado con `npm run token`. El token lo guardas tú; en el servidor solo va el hash. Sin él, el panel está apagado. |
 | `ADMIN_TOTP_SECRET` | Verificación en dos pasos del panel (`npm run 2fa`). **Obligatoria en producción.** |
 | `ADMIN_SESION_MINUTOS` | Minutos sin uso tras los que se cierra la sesión del panel (30 por defecto; como máximo dura 8 horas). |
+| `DATOS_CLAVE` | Clave que cifra los correos y WhatsApp guardados (`npm run clave`). **Obligatoria en producción.** |
 | `IP_SALT` | Sal para guardar las IP como hash (`npm run sal`). |
 | `NODE_ENV` | `production` al publicar: HTTPS estricto, cookie `__Host-` segura, verificación en dos pasos obligatoria y sirve `dist/`. |
 | `SITIO_URL` | Dominio público, por ejemplo `https://tudominio.com` (para `robots.txt` y `sitemap.xml`). |
@@ -89,6 +90,7 @@ Las rutas de `/api/admin` (menos `acceso` y `sesion`) exigen la cookie de sesió
 - **Subida de archivos:** el sitio no acepta archivos, así que ese riesgo no existe.
 
 **Sesiones y credenciales**
+- Los correos y WhatsApp de los clientes se guardan **cifrados** (AES-256-GCM) con `DATOS_CLAVE`, que no está en la base ni en los respaldos. El panel los muestra y los busca igual. Los anteriores se cifran solos en el primer arranque. Los nombres y mensajes no se cifran.
 - El token del panel se guarda como **hash scrypt** (resistente a ataques con GPU), nunca en texto. Los secretos se pueden leer de archivos (Docker Secrets) en vez de variables.
 - **Verificación en dos pasos** con códigos de un solo uso.
 - La sesión es una llave nueva en cada inicio (rotación), en una cookie **HttpOnly** (JavaScript no la puede leer), **Secure** y con prefijo `__Host-` en producción. Se cierra tras 30 minutos sin uso o a las 8 horas.
@@ -128,6 +130,7 @@ Las rutas de `/api/admin` (menos `acceso` y `sesion`) exigen la cookie de sesió
 - El servidor crea un respaldo al arrancar y después cada 24 horas en `data/respaldos/` (se conservan 14). Cada respaldo se comprueba al crearlo: se abre, se revisa su integridad y se cuentan las solicitudes.
 - **Fuera del servidor:** con `RESPALDO_CLAVE` y SMTP, cada respaldo llega a tu correo cifrado con AES-256-GCM. Sin la clave no se puede leer y si alguien lo modifica, se detecta. También está el botón **Descargar respaldo** en el panel.
 - Copia manual: `npm run respaldo`.
+- Los correos y WhatsApp van cifrados también dentro del respaldo: para leerlos hace falta la misma `DATOS_CLAVE`. Guárdala en tu gestor de contraseñas, nunca junto a los respaldos; si se pierde, esos datos no se recuperan. Los respaldos hechos antes de activar el cifrado siguen siendo legibles hasta que se reemplazan.
 - Restaurar (con el servidor detenido): `npm run restaurar -- ruta/al/respaldo --confirmar`. Acepta el respaldo normal o el cifrado (con `RESPALDO_CLAVE`) y antes guarda una copia de la base actual.
 - Las pruebas crean, cifran y restauran respaldos en cada cambio.
 
@@ -172,12 +175,13 @@ Más de 100 pruebas: formulario, panel, verificación en dos pasos, cookie de se
    ```
    Entra por SSH solo con llave (`PasswordAuthentication no` en `/etc/ssh/sshd_config`).
 2. Apunta tu dominio a la IP del servidor.
-3. Crea los secretos (en tu PC con `npm run token`, `npm run 2fa` y `npm run sal`) y guárdalos en el servidor:
+3. Crea los secretos (en tu PC con `npm run token`, `npm run 2fa`, `npm run sal` y `npm run clave`) y guárdalos en el servidor:
    ```
    mkdir secretos
    nano secretos/admin_token_hash      # solo el valor de ADMIN_TOKEN_HASH
    nano secretos/admin_totp_secret     # solo el valor de ADMIN_TOTP_SECRET
    nano secretos/ip_salt               # el resultado de npm run sal
+   nano secretos/datos_clave           # el resultado de npm run clave (guárdalo también en tu gestor de contraseñas)
    sudo chown 1000:1000 secretos/* && chmod 400 secretos/*
    ```
 4. Arranca todo:

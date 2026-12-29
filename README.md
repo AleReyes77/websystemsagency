@@ -25,6 +25,7 @@ Set them in `.env` locally or in your host's secret settings; they are **never**
 | `ADMIN_TOKEN_HASH` | scrypt hash of the dashboard token (`npm run token`). You keep the token; the server only stores the hash. |
 | `ADMIN_TOTP_SECRET` | Two-factor authentication (`npm run 2fa`). **Required in production.** |
 | `ADMIN_SESION_MINUTOS` | Idle minutes before the dashboard session closes (30; 8 hours at most). |
+| `DATOS_CLAVE` | Key that encrypts stored emails and WhatsApp numbers (`npm run clave`). **Required in production.** |
 | `IP_SALT` | Salt for hashed IP addresses (`npm run sal`). |
 | `NODE_ENV` | `production`: strict HTTPS, `__Host-` secure cookie, required 2FA, serves `dist/`. |
 | `SITIO_URL` | Public origin, e.g. `https://yourdomain.com`, for `robots.txt` and `sitemap.xml`. |
@@ -64,6 +65,7 @@ One simple server (no microservices, no heavy frameworks), split into layers: `r
 - **SQL injection:** prepared statements only. **XSS:** text-only rendering plus a strict CSP (own scripts, two CDNs, import map by hash). **CSRF:** `SameSite=Strict` session cookie plus a same-site check (`Sec-Fetch-Site` / `Origin`) on every change. **CORS:** closed, never `*`.
 - Server-side zod validation, global and per-route rate limits, a lockout after 10 failed sign-ins, generic error messages for visitors, and no file uploads.
 - Dashboard token stored as a **scrypt hash**; secrets readable from files; **single-use TOTP codes**; a new session key on every sign-in in an **HttpOnly, Secure, `__Host-`** cookie that expires after 30 idle minutes or 8 hours; nothing in `localStorage` or `sessionStorage`.
+- Client emails and WhatsApp numbers are **encrypted at rest** (AES-256-GCM) with `DATOS_CLAVE`, which is never stored in the database or its backups. Dashboard search still works. Existing rows are encrypted on the first start. Names and messages are not encrypted.
 - `.git`, `.env`, backups, databases, logs and source maps are never served. Helmet headers (no `X-Powered-By`, `frame-ancestors 'none'`, HSTS).
 - **Immutable, least-privilege container** (read-only filesystem, non-root, no capabilities) behind **Caddy** with automatic HTTPS, HTTP→HTTPS redirect and the app never exposed directly.
 - Code protection: business logic on the server; the published JavaScript and CSS are minified, without comments or source maps; all rights reserved.
@@ -77,6 +79,7 @@ Title, description, Open Graph, `alt` on every image, a single `h1`, JSON-LD (`P
 ## Backups and monitoring
 
 - A verified backup on startup and every 24 hours (14 kept). With `RESPALDO_CLAVE` and SMTP, each one is emailed encrypted with AES-256-GCM. Manual: `npm run respaldo`; download from the dashboard; restore (plain or encrypted) with the server stopped: `npm run restaurar -- <file> --confirmar`.
+- Backups need the same `DATOS_CLAVE` to be read: keep it in your password manager, never next to them. If it is lost, those emails and numbers cannot be recovered. Backups made before encryption stay readable until they rotate out.
 - Browser and server errors appear under **Errores del sitio** in the dashboard, without personal data, with an optional email on first occurrence.
 
 ## Workflow
@@ -93,7 +96,7 @@ Over 100 tests: form, dashboard, 2FA, session cookie, CSRF, token hash, file sec
 
 ## Deploy
 
-On a VPS: open only ports 80, 443 and SSH (`ufw`), use SSH keys, point your domain to the server, put the secrets in `secretos/` (`npm run token`, `npm run 2fa`, `npm run sal`) and run:
+On a VPS: open only ports 80, 443 and SSH (`ufw`), use SSH keys, point your domain to the server, put the secrets in `secretos/` (`npm run token`, `npm run 2fa`, `npm run sal`, `npm run clave` → `secretos/datos_clave`) and run:
 
 ```
 DOMINIO=yourdomain.com docker compose up -d --build

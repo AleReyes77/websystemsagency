@@ -14,6 +14,7 @@
     "2fa": "node scripts/crear-2fa.mjs",
     "respaldo": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/respaldar.mjs",
     "restaurar": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/restaurar.mjs",
+    "clave": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\"",
     "sal": "node -e \"console.log(require('node:crypto').randomBytes(32).toString('base64url'))\""
   },
   "dependencies": {

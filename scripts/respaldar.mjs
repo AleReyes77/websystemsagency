@@ -5,7 +5,7 @@ import { abrirBaseDeDatos } from "../server/db.js";
 import { respaldoDiario } from "../server/lib/respaldos.js";
 
 const config = cargarConfig();
-const db = abrirBaseDeDatos(config.rutaBaseDeDatos);
+const db = abrirBaseDeDatos(config.rutaBaseDeDatos, config.claveDatos);
 try {
   const r = respaldoDiario({ db, carpeta: config.respaldos.carpeta, conservar: config.respaldos.conservar });
   console.log(`Respaldo listo y comprobado: ${r.ruta}`);

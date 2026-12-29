@@ -41,6 +41,7 @@ jobs:
             --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             -v wsa-datos:/app/data \
             -e ADMIN_TOKEN=token-de-ci-suficientemente-largo-123 \
+            -e DATOS_CLAVE="$(openssl rand -base64 32)" \
             websystemsagency
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:3000/api/salud; then break; fi
@@ -60,6 +61,19 @@ jobs:
           docker exec wsa ls /app/data/respaldos
           if docker exec wsa sh -c 'echo x > /app/server/app.js' 2>/dev/null; then echo "el código se puede modificar"; exit 1; fi
 
+      - name: Cifra los datos de una base anterior sin dejar rastro
+        run: |
+          legible() { docker exec wsa node -e "const f=require('fs');console.log(f.readdirSync('/app/data',{recursive:true,withFileTypes:true}).some(d=>d.isFile()&&f.readFileSync(d.parentPath+'/'+d.name).includes('cliente@antes.example')))"; }
+          docker exec wsa node -e "new (require('node:sqlite').DatabaseSync)('/app/data/websystemsagency.db').exec(\"INSERT INTO solicitudes (id, creada_en, actualizada_en, nombre, email, servicio, mensaje) VALUES ('x', '', '', 'Prueba', 'cliente@antes.example', 'sitio-web', 'hola')\")"
+          [ "$(legible)" = true ] || { echo "la prueba no guardó el dato"; exit 1; }
+          docker restart wsa
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/api/salud; then break; fi
+            if [ "$i" = 20 ]; then docker logs wsa; exit 1; fi
+            sleep 1
+          done
+          [ "$(legible)" = false ] || { echo "quedó rastro del correo en el disco"; exit 1; }
+
   produccion:
     name: HTTPS con Caddy (docker compose)
     runs-on: ubuntu-latest
@@ -77,11 +91,13 @@ jobs:
           node --input-type=module -e "import { hashToken } from './server/lib/credenciales.js'; console.log(hashToken('token-de-ci-suficientemente-largo-123'))" > secretos/admin_token_hash
           node --input-type=module -e "import { nuevoSecreto } from './server/lib/totp.js'; console.log(nuevoSecreto())" > secretos/admin_totp_secret
           openssl rand -hex 32 > secretos/ip_salt
+          openssl rand -base64 32 > secretos/datos_clave
           chmod 644 secretos/*
       - run: docker compose up -d --build --wait
       - name: HTTPS responde, HTTP redirige y la app no queda expuesta
         run: |
-          curl -fsSk https://localhost/api/salud
+          # Caddy tarda un instante en abrir el puerto: la primera llamada espera por él
+          curl -fsSk --retry 15 --retry-delay 1 --retry-all-errors https://localhost/api/salud
           codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)
           echo "http://localhost -> $codigo"
           [ "$codigo" = 308 ] || [ "$codigo" = 301 ] || exit 1
