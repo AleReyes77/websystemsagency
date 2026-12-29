@@ -25,7 +25,12 @@ export function seguridad(config) {
     // sin index.html (por ejemplo en algunas pruebas) no hay scripts en línea que autorizar
   }
 
-  const cdnScripts = ["https://esm.sh", "https://cdn.jsdelivr.net"];
+  // Un CDN entero sirve paquetes de cualquiera: solo se admiten las librerías y versiones de index.html.
+  const cdnScripts = [
+    "https://esm.sh/gsap@3.13.0", "https://esm.sh/gsap@3.13.0/",
+    "https://esm.sh/lenis@1.3.4", "https://esm.sh/lenis@1.3.4/",
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/",
+  ];
   return helmet({
     contentSecurityPolicy: {
       useDefaults: false,

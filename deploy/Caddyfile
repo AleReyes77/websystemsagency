@@ -1,5 +1,7 @@
 # Caddy delante de la app: HTTPS automático (Let's Encrypt), redirección de HTTP a HTTPS,
 # compresión y proxy hacia la app por la red interna de Docker.
+# Desde Caddy 2.10 las claves se acuerdan con X25519MLKEM768, resistente a computadoras cuánticas,
+# sin configurar nada: no fijes `curves` a mano o se desactiva.
 {$DOMINIO} {
 	encode zstd gzip
 
