@@ -35,7 +35,7 @@ describe("respaldos de la base de datos", () => {
     // Restaurar: copiar el respaldo como base de datos nueva y abrirla con el servidor
     const restaurada = join(carpeta, "restaurada.db");
     copyFileSync(r.ruta, restaurada);
-    const db2 = abrirBaseDeDatos(restaurada);
+    const db2 = abrirBaseDeDatos(restaurada, config.claveDatos);
     const nombres = db2.prepare("SELECT nombre FROM solicitudes ORDER BY nombre").all().map((f) => f.nombre);
     db2.close();
     assert.deepEqual(nombres, ["Cliente 0", "Cliente 1", "Cliente 2"]);

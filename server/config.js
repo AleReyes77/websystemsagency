@@ -6,13 +6,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { claveValida } from "./lib/cofre.js";
 import { leerHash } from "./lib/credenciales.js";
 import { base32Decodificar } from "./lib/totp.js";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const NIVELES = ["debug", "info", "aviso", "error", "silencio"];
-const SECRETOS = ["ADMIN_TOKEN", "ADMIN_TOKEN_HASH", "ADMIN_TOTP_SECRET", "IP_SALT", "SMTP_PASS", "RESPALDO_CLAVE"];
+const SECRETOS = ["ADMIN_TOKEN", "ADMIN_TOKEN_HASH", "ADMIN_TOTP_SECRET", "IP_SALT", "SMTP_PASS", "RESPALDO_CLAVE", "DATOS_CLAVE"];
 
 function entero(valor, porDefecto, nombre) {
   if (valor === undefined || valor === "") return porDefecto;
@@ -87,6 +88,11 @@ export function cargarConfig(entorno = process.env) {
     }
   }
 
+  // Cifra los correos y WhatsApp guardados. Obligatoria en producción.
+  const claveDatos = env.DATOS_CLAVE || "";
+  if (claveDatos && !claveValida(claveDatos)) errores.push("DATOS_CLAVE no es válida: genera una con npm run clave");
+  if (!claveDatos && produccion) errores.push("Falta DATOS_CLAVE para cifrar los datos de los clientes: genera una con npm run clave");
+
   const rutaBaseDeDatos = env.DB_PATH || join(raiz, "data", "websystemsagency.db");
   const enMemoria = rutaBaseDeDatos === ":memory:";
 
@@ -123,6 +129,7 @@ export function cargarConfig(entorno = process.env) {
     puerto: entero(env.PORT, 3000, "PORT"),
     sitioUrl,
     rutaBaseDeDatos,
+    claveDatos,
     carpetaPublica: carpetaPublica(env, produccion),
     adminToken,
     adminTokenHash,

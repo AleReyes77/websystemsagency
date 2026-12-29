@@ -12,6 +12,7 @@ un plazo de 7 días. Prueba solo en tu propia copia, nunca contra el sitio publi
 
 - CSP estricta: guiones propios y, de los CDN, solo las librerías y versiones que usa el sitio. Ninguna otra web puede mostrarlo en un marco.
 - Consultas preparadas, validación en el servidor, límites por visitante y bloqueo tras 10 intentos fallidos de entrar.
+- Los correos y WhatsApp de los clientes se guardan cifrados (AES-256-GCM) con una clave que no está en la base ni en los respaldos.
 - La clave del panel se guarda con scrypt, pide un código de un solo uso y la sesión va en una cookie que JavaScript no puede leer.
 - Contenedor de solo lectura, sin administrador ni permisos extra, detrás de Caddy con HTTPS automático.
 - El detalle está en la sección «Seguridad» del README.

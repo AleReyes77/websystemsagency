@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 
 const COLUMNAS =
-  "id, creada_en, actualizada_en, nombre, email, whatsapp, empresa, servicio, presupuesto, plazo, mensaje, origen, estado, notas";
+  "id, creada_en, actualizada_en, nombre, abrir(email) AS email, abrir(whatsapp) AS whatsapp, empresa, servicio, presupuesto, plazo, mensaje, origen, estado, notas";
 
 // Convierte una fila de SQLite a un objeto con nombres de la API
 function aSolicitud(fila) {
@@ -33,7 +33,7 @@ export function crearRepositorioSolicitudes(db, reloj = () => new Date()) {
     insertar: db.prepare(`
       INSERT INTO solicitudes (id, creada_en, actualizada_en, nombre, email, whatsapp, empresa, servicio,
                                presupuesto, plazo, mensaje, origen, estado, ip_hash, agente)
-      VALUES (:id, :ahora, :ahora, :nombre, :email, :whatsapp, :empresa, :servicio,
+      VALUES (:id, :ahora, :ahora, :nombre, cerrar(:email), cerrar(:whatsapp), :empresa, :servicio,
               :presupuesto, :plazo, :mensaje, :origen, :estado, :ipHash, :agente)`),
     porId: db.prepare(`SELECT ${COLUMNAS} FROM solicitudes WHERE id = ?`),
     duplicada: db.prepare(`
@@ -106,7 +106,7 @@ export function crearRepositorioSolicitudes(db, reloj = () => new Date()) {
     }
     if (q) {
       condiciones.push(
-        "(nombre LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR empresa LIKE ? ESCAPE '\\' OR mensaje LIKE ? ESCAPE '\\' OR whatsapp LIKE ? ESCAPE '\\')"
+        "(nombre LIKE ? ESCAPE '\\' OR abrir(email) LIKE ? ESCAPE '\\' OR empresa LIKE ? ESCAPE '\\' OR mensaje LIKE ? ESCAPE '\\' OR abrir(whatsapp) LIKE ? ESCAPE '\\')"
       );
       const patron = patronLike(q);
       parametros.push(patron, patron, patron, patron, patron);

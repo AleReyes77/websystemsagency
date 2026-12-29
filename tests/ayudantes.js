@@ -1,4 +1,5 @@
 // Arma una app de prueba con base de datos en memoria y un correo falso que registra los envíos.
+import { randomBytes } from "node:crypto";
 import { crearApp } from "../server/app.js";
 import { cargarConfig } from "../server/config.js";
 import { abrirBaseDeDatos } from "../server/db.js";
@@ -6,16 +7,19 @@ import { crearRegistro } from "../server/lib/registro.js";
 
 export const TOKEN = "token-de-prueba-suficientemente-largo-123";
 
+export const CLAVE_DATOS = randomBytes(32).toString("base64url");
+
 export function crearPrueba(env = {}) {
   const config = cargarConfig({
     NODE_ENV: "test",
     DB_PATH: ":memory:",
     ADMIN_TOKEN: TOKEN,
     IP_SALT: "sal-de-prueba",
+    DATOS_CLAVE: CLAVE_DATOS,
     LOG_LEVEL: "silencio",
     ...env,
   });
-  const db = abrirBaseDeDatos(config.rutaBaseDeDatos);
+  const db = abrirBaseDeDatos(config.rutaBaseDeDatos, config.claveDatos);
   const enviados = [];
   const correo = {
     activo: true,
